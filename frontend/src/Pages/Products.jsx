@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import './Products.css';
 import Navbar from '../Navbar/Navbar';
 import { Link } from 'react-router-dom';
 import brakePads from '../assets/produx/brakepadsimg.jpeg';
@@ -40,20 +41,23 @@ export default function Products()
         <div>
             <Navbar />
 
-            <div className="web-page">
-                <h1>Our Products</h1>
+            <div className="web-page products-page">
+                <h1 className="products-title">Our Products</h1>
                 <p>Browse available auto parts!</p>
 
                 <input
+                    className="products-search"
                     type="text"
                     placeholder="Search products"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     />
 
+                    <div className="products-grid">
+
                     {filteredProducts.map((product) => (
-                        <div key={product.id} style={{ color: 'black' }}>
-                            <Link to={'/products/${product.id}'}
+                        <div key={product.id} className="product-card">
+                            <Link to={`/products/${product.id}`}
                             style={{ color: 'black', textDecoration: 'none'}}>
                             <img
                                 src={product.image}
@@ -65,6 +69,7 @@ export default function Products()
             </Link>
             </div>
             ))}
+            </div>
             </div>
         </div>
     );

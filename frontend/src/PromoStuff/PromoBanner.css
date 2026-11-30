@@ -1,0 +1,54 @@
+.promo-banner {
+    background: linear-gradient(120deg, #102c43, #176b87);
+    color: white;
+    padding: 55px 40px;
+    margin: 25px auto;
+    border-radius: 12px;
+    text-align: left;
+}
+
+.promo-content {
+    max-width: 600px;
+}
+
+.promo-label {
+    color: #67e8f9;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.promo-content h2 {
+    color: white;
+    font-size: 36px;
+    margin: 15px 0;
+}
+
+.promo-content p {
+    margin-bottom: 20px;
+}
+
+.promo-button {
+    display: inline-block;
+    background-color: #22d3ee;
+    color: #102c43;
+    padding: 12px 25px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: background-color 0.2s;
+}
+
+.promo-button:hover {
+    background-color: #a5f3fc;
+}
+
+@media (max-width: 600px) {
+    .promo-banner {
+        padding: 30px 20px;
+        text-align: center;
+    }
+    .promo-content h2 {
+        font-size: 26px;
+    }
+}

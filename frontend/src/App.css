@@ -186,7 +186,12 @@ body {
   font-family: Arial, sans-serif;
   margin: 0;
   min-height: 100vh;
-  background-color: #0C67A0;
+  background: linear-gradient(
+    135deg,
+    #071D35 0%,
+    #125A91 45%,
+    #83CBEA 100%
+  );
 }
 
 .container {
@@ -267,6 +272,16 @@ body {
   min-height: 100vh;
   background-color: white;
   color: black;
+  padding-top: 40px;
+}
+
+.web-page h1 {
+  margin-top: 0;
+  margin-bottom: 15px;
+}
+
+.web-page > p {
+  margin-top: 0;
 }
 
 .home-content {
@@ -278,32 +293,41 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: #033452;
+  background-color: #172B46;
   color: white;
-  padding: 0 30px;
+  padding: 15px 40px;
   min-height: 70px;
+  border-bottom: 3px solid #18A8D8;
 }
 
 .navbar-title {
   margin: 0;
-  font-size: 22px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 1px;
 }
 
 .navbar-links {
   display: flex;
   align-items: center;
-  gap: 25px;
+  gap: 20px;
+  flex-wrap: wrap;
 }
 
 .navbar-links a {
   color: white;
   text-decoration: none;
-  font-size: 16px;
-  padding: 10px 0;
+  font-size: 15px;
+  font-weight: 500;
+  padding: 10px 12px;
+  border-radius: 6px;
+  transition: background-color 0.2s, color 0.2s;
 }
 
 .navbar-links a:hover {
-  color: #8dd8ff;
+  background-color: #18A8D8;
+  color: #172B46;
 }
 
 /* Keep the navbar usable on smaller screens */
@@ -318,5 +342,22 @@ body {
     gap: 15px;
     flex-wrap: wrap;
     justify-content: center;
+  }
+
+  .back-products {
+    display: inline-block;
+    margin-top: 25px;
+    padding: 10px 18px;
+    background-color: #00d9c0;
+    color: #172846;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: background-color 0.2s;
+  }
+
+  .back-products:hover {
+    background-color: #00bba8;
+    color: #172846;
   }
 }
