@@ -1,36 +1,39 @@
+
 const express = require('express');
 const cors = require('cors');
-const db = require('./config/database');
+const session = require('express-session');
+
+const productRoutes = require('./routes/productRoutes');
+const authRoutes = require('./routes/authRoutes');
+const cartRoutes = require('./routes/cartRoutes');
+const warehouseRoutes = require('./routes/warehouseRoutes');
 
 const app = express();
-const productRoutes = require('./routes/productRoutes');
 
-// Use product routes
-app.use('/api/products', productRoutes);
+// Middleware
+app.use(cors({
+    origin: 'http://localhost:5173',
+    credentials: true
+}));
 
-app.use(cors());
 app.use(express.json());
 
-// Temporary test endpoint
-app.get('/api/test', (req, res) => {
-    res.json({ message: 'Express backend working!' });
-});
-// temporary database test endpoint
-app.get('/api/db-test', async (req, res) => {
-    try {
-        const result = await db.query('SELECT 1 AS connected');
-
-        res.json({
-            message: 'MariaDB connected successfully!',
-            result
-        });
-    } catch (error) {
-        console.error(error);
-
-        res.status(500).json({
-            error: 'Database connection failed'
-        });
+// Sessions must be BEFORE routes
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: false
     }
-});
+}));
+
+// Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/products', productRoutes);
+app.use('/api/cart', cartRoutes);
+app.use('/api/warehouse', warehouseRoutes);
 
 module.exports = app;
