@@ -1,6 +1,6 @@
 import Navbar from '../Navbar/Navbar';
 
-export default function ChckOut() {
+export default function CheckOut() {
     return (
         <div>
             <Navbar />

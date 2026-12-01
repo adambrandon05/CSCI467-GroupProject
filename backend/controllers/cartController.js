@@ -44,12 +44,13 @@ exports.getCart = async (req, res) => {
             `SELECT
                 i.id,
                 i.product_id AS productId,
-                p.name,
+                p.description AS name,
                 p.price,
                 p.weight,
+                p.pictureURL,
                 i.quantity
              FROM cart_items i
-             JOIN products p ON p.id = i.product_id
+             JOIN parts p ON p.number = i.product_id
              WHERE i.cart_id = ?`,
             [cartId]
         );

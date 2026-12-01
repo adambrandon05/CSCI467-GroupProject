@@ -1,18 +1,17 @@
-
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { products } from '../data/prods';
+import Navbar from '../Navbar/Navbar';
 import './ProductDetails.css';
 
 export default function ProductDetails() {
     const { id } = useParams();
-    const product = products.find((item) => item.id === Number(id));
 
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(true);
     const [adding, setAdding] = useState(false);
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
+    const [quantity, setQuantity] = useState(1);
 
     useEffect(() => {
         async function loadProduct() {
@@ -53,7 +52,7 @@ export default function ProductDetails() {
                     },
                     body: JSON.stringify({
                         productId: Number(id),
-                        quantity: 1
+                        quantity: quantity
                     })
                 }
             );
@@ -75,32 +74,95 @@ export default function ProductDetails() {
     return (
         <div>
             <Navbar />
+
             <div className="web-page product-details-page">
-                {product ? (
+                {loading ? (
+                    <p>Loading...</p>
+                ) : product ? (
                     <div className="product-details-container">
-                    <img className="product-details-image"
-                    src={product.image}
-                    alt={product.name}
-                    />
+                        <img
+                            className="product-details-image"
+                            src={product.pictureURL}
+                            alt={product.description}
+                        />
 
-                    <div className="product-details-info">
-                        <h1>{product.name}</h1>
-                        <h2 className="product-details-price">
-                            ${product.price.toFixed(2)}
-                        </h2>
-                        <p>{product.description}</p>
+                        <div className="product-details-info">
+                            <h1>{product.description}</h1>
 
-                        <Link to="/products" className="back-products">
-                        Back to Products
-                        </Link>
-                    </div>
+                            <h2 className="product-details-price">
+                                ${Number(product.price).toFixed(2)}
+                            </h2>
+
+                            <p className={
+                                product.stockStatus === 'In Stock'
+                                    ? 'in-stock'
+                                    : product.stockStatus === 'Low Stock'
+                                    ? 'low-stock'
+                                    : 'out-of-stock'
+                            }>
+                                {product.stockStatus}
+                            </p>
+
+                            {product.stockStatus !== 'Out of Stock' && (
+                                <>
+                                    <div className="product-quantity">
+                                        <label htmlFor="quantity">
+                                            Quantity:
+                                        </label>
+
+                                        <select
+                                            id="quantity"
+                                            value={quantity}
+                                            onChange={(e) =>
+                                                setQuantity(Number(e.target.value))
+                                            }
+                                            disabled={adding}
+                                        >
+                                            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
+                                                <option key={num} value={num}>
+                                                    {num}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    <button
+                                        className="add-to-cart"
+                                        onClick={handleAddToCart}
+                                        disabled={adding}
+                                    >
+                                        {adding ? 'Adding...' : 'Add to Cart'}
+                                    </button>
+                                </>
+                            )}
+
+                            {error && (
+                                <p className="product-error">{error}</p>
+                            )}
+
+                            {message && (
+                                <p className="product-success">{message}</p>
+                            )}
+
+                            <div className="product-actions">
+                                <Link to="/products" className="back-products">
+                                    Continue Shopping
+                                </Link>
+
+                                {message && (
+                                    <Link to="/checkout" className="back-products">
+                                        Proceed to Checkout
+                                    </Link>
+                                )}
+                            </div>
+                        </div>
                     </div>
                 ) : (
                     <div>
                         <h1>Product not found</h1>
 
                         <Link to="/products" className="back-products">
-                        Back to Products
+                            Back to Products
                         </Link>
                     </div>
                 )}
