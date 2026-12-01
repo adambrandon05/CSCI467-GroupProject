@@ -59,8 +59,12 @@ export default function Navbar() {
                 <Link to="/checkout">Checkout</Link>
                 <Link to="/products">Products</Link>
 
-                {(role === 'employee' || role === 'admin') && (
+                {role === 'employee' && (
                     <Link to="/warehouse">Warehouse</Link>
+                )}
+
+                {role === 'admin' && (
+                     <Link to="/admin">Admin</Link>
                 )}
 
                 <button
