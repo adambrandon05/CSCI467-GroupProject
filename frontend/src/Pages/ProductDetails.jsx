@@ -1,10 +1,12 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import Navbar from '../Navbar/Navbar';
+import { products } from '../data/prods';
+import './ProductDetails.css';
 
 export default function ProductDetails() {
     const { id } = useParams();
+    const product = products.find((item) => item.id === Number(id));
 
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -73,39 +75,35 @@ export default function ProductDetails() {
     return (
         <div>
             <Navbar />
+            <div className="web-page product-details-page">
+                {product ? (
+                    <div className="product-details-container">
+                    <img className="product-details-image"
+                    src={product.image}
+                    alt={product.name}
+                    />
 
-            <div className="web-page">
-                {loading && <p>Loading product...</p>}
-
-                {error && <p className="error">{error}</p>}
-                {message && <p>{message}</p>}
-
-                {product && (
-                    <>
-                        <h1>{product.Name}</h1>
-
-                        <p>{product.Description}</p>
-
-                        <h2>
-                            ${Number(product.Price).toFixed(2)}
+                    <div className="product-details-info">
+                        <h1>{product.name}</h1>
+                        <h2 className="product-details-price">
+                            ${product.price.toFixed(2)}
                         </h2>
+                        <p>{product.description}</p>
 
-                        <button
-                            onClick={handleAddToCart}
-                            disabled={adding}
-                        >
-                            {adding ? 'Adding...' : 'Add to Cart'}
-                        </button>
+                        <Link to="/products" className="back-products">
+                        Back to Products
+                        </Link>
+                    </div>
+                    </div>
+                ) : (
+                    <div>
+                        <h1>Product not found</h1>
 
-                        <p>
-                            <Link to="/mycart">View Cart</Link>
-                        </p>
-                    </>
+                        <Link to="/products" className="back-products">
+                        Back to Products
+                        </Link>
+                    </div>
                 )}
-
-                <Link to="/products">
-                    Back to Products
-                </Link>
             </div>
         </div>
     );

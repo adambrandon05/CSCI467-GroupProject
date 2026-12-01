@@ -50,7 +50,7 @@ export default function Navbar() {
 
     return (
         <nav className="navbar">
-            <h1 className="navbar-title">Website Name</h1>
+            <h1 className="navbar-title">Elgin+1 Engines</h1>
 
             <div className="navbar-links">
                 <Link to="/home">Home</Link>
