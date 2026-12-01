@@ -1,18 +1,17 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../Navbar/Navbar';
-
-const API = 'http://localhost:5000/api/cart';
+import './Cart.css';
 
 export default function Cart() {
     const [items, setItems] = useState([]);
     const [error, setError] = useState('');
+    const [loggedIn, setLoggedIn] = useState(true);
     const [loading, setLoading] = useState(true);
-    const [loggedIn, setLoggedIn] = useState(null);
 
-    const loadCart = useCallback(async () => {
+    async function loadCart() {
         try {
-            const response = await fetch(API, {
+            const response = await fetch('http://localhost:5000/api/cart', {
                 credentials: 'include'
             });
 
@@ -24,196 +23,180 @@ export default function Cart() {
 
             const data = await response.json();
 
-            if (!response.ok) {
-                setError(data.error || 'Failed to load cart');
-                return;
+            if (response.ok) {
+                setLoggedIn(true);
+                setItems(data.items);
+                setError('');
+            } else {
+                setError(data.error);
             }
-
-            setLoggedIn(true);
-            setError('');
-            setItems(data.items);
-
         } catch {
             setError('Could not connect to server');
         } finally {
             setLoading(false);
         }
-    }, []);
+    }
 
     useEffect(() => {
         loadCart();
-    }, [loadCart]);
+    }, []);
 
-    const updateQuantity = async (item, quantity) => {
+    async function updateQuantity(id, quantity) {
         setError('');
 
         try {
-            const response = await fetch(`${API}/items/${item.id}`, {
-                method: 'PATCH',
-                credentials: 'include',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ quantity })
-            });
+            const response = await fetch(
+                `http://localhost:5000/api/cart/items/${id}`,
+                {
+                    method: 'PATCH',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ quantity })
+                }
+            );
 
-            if (response.status === 401) {
-                setLoggedIn(false);
-                setItems([]);
-                return;
-            }
-
-            if (!response.ok) {
+            if (response.ok || response.status === 401) {
+                await loadCart();
+            } else {
                 const data = await response.json();
-                setError(data.error || 'Failed to update item');
-                return;
+                setError(data.error);
             }
-
-            await loadCart();
-
         } catch {
             setError('Could not connect to server');
         }
-    };
+    }
 
-    const removeItem = async (item) => {
+    async function removeItem(id) {
         setError('');
 
         try {
-            const response = await fetch(`${API}/items/${item.id}`, {
-                method: 'DELETE',
-                credentials: 'include'
-            });
+            const response = await fetch(
+                `http://localhost:5000/api/cart/items/${id}`,
+                {
+                    method: 'DELETE',
+                    credentials: 'include'
+                }
+            );
 
-            if (response.status === 401) {
-                setLoggedIn(false);
-                setItems([]);
-                return;
-            }
-
-            if (!response.ok) {
+            if (response.ok || response.status === 401) {
+                await loadCart();
+            } else {
                 const data = await response.json();
-                setError(data.error || 'Failed to remove item');
-                return;
+                setError(data.error);
             }
-
-            await loadCart();
-
         } catch {
             setError('Could not connect to server');
         }
-    };
+    }
+
+    function getQuantityOptions(quantity) {
+        const options = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+        for (let i = 11; i <= quantity; i++) {
+            options.push(i);
+        }
+
+        return options;
+    }
 
     const total = items.reduce(
-        (sum, item) =>
-            sum + Number(item.price) * Number(item.quantity),
-        0
+        (sum, item) => sum + item.price * item.quantity, 0
     );
-
-    if (loggedIn === false) {
-        return (
-            <div>
-                <Navbar />
-                <div className="web-page">
-                    <h1>Your Cart</h1>
-                    <p>
-                        Please <Link to="/">log in</Link> to view your cart.
-                    </p>
-                </div>
-            </div>
-        );
-    }
 
     return (
         <div>
             <Navbar />
 
-            <div className="web-page">
+            <div className="web-page cart-page">
                 <h1>Your Cart</h1>
 
-                {error && <p className="error">{error}</p>}
+                {error && <p className="cart-error">{error}</p>}
+
                 {loading && <p>Loading...</p>}
 
-                {!loading && loggedIn && items.length === 0 && (
+                {!loggedIn && (
                     <p>
-                        Your cart is empty.{' '}
-                        <Link to="/shop">Browse products</Link>
+                        Please <Link to="/">log in</Link> to view your cart.
                     </p>
                 )}
 
-                {loggedIn && items.length > 0 && (
-                    <>
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Product</th>
-                                    <th>Price</th>
-                                    <th>Quantity</th>
-                                    <th>Subtotal</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
+                {!loading && loggedIn && !error && items.length === 0 && (
+                    <p>Your cart is empty.</p>
+                )}
 
-                            <tbody>
-                                {items.map((item) => (
-                                    <tr key={item.id}>
-                                        <td>{item.name}</td>
+                {items.map((item) => (
+                    <div className="cart-item" key={item.id}>
+                        <img
+                            className="cart-image"
+                            src={item.pictureURL}
+                            alt={item.name}
+                        />
 
-                                        <td>
-                                            ${Number(item.price).toFixed(2)}
-                                        </td>
+                        <div className="cart-item-info">
+                            <Link
+                                className="cart-product-name"
+                                to={`/products/${item.productId}`}
+                            >
+                                {item.name}
+                            </Link>
 
-                                        <td>
-                                            <button
-                                                disabled={item.quantity <= 1}
-                                                onClick={() =>
-                                                    updateQuantity(
-                                                        item,
-                                                        item.quantity - 1
-                                                    )
-                                                }
-                                            >
-                                                -
-                                            </button>
+                            <h2 className="cart-price">
+                                ${Number(item.price).toFixed(2)}
+                            </h2>
 
-                                            {item.quantity}
+                            <div className="cart-quantity">
+                                <label htmlFor={`quantity-${item.id}`}>
+                                    Quantity:
+                                </label>
 
-                                            <button
-                                                onClick={() =>
-                                                    updateQuantity(
-                                                        item,
-                                                        item.quantity + 1
-                                                    )
-                                                }
-                                            >
-                                                +
-                                            </button>
-                                        </td>
+                                <select
+                                    id={`quantity-${item.id}`}
+                                    value={item.quantity}
+                                    onChange={(e) =>
+                                        updateQuantity(item.id, Number(e.target.value))
+                                    }
+                                >
+                                    {getQuantityOptions(item.quantity).map((num) => (
+                                        <option key={num} value={num}>
+                                            {num}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
 
-                                        <td>
-                                            ${(Number(item.price) *
-                                                Number(item.quantity)).toFixed(2)}
-                                        </td>
+                            <p>
+                                Subtotal: ${(item.price * item.quantity).toFixed(2)}
+                            </p>
 
-                                        <td>
-                                            <button
-                                                onClick={() => removeItem(item)}
-                                            >
-                                                Remove
-                                            </button>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                            <button
+                                className="cart-remove"
+                                onClick={() => removeItem(item.id)}
+                            >
+                                Remove
+                            </button>
+                        </div>
+                    </div>
+                ))}
 
+                {items.length > 0 && (
+                    <div className="cart-total">
                         <h2>Total: ${total.toFixed(2)}</h2>
+                    </div>
+                )}
 
-                        <Link to="/checkout">
+                <div className="cart-actions">
+                    <Link to="/products" className="cart-button">
+                        Continue Shopping
+                    </Link>
+
+                    {items.length > 0 && (
+                        <Link to="/checkout" className="cart-button">
                             Proceed to Checkout
                         </Link>
-                    </>
-                )}
+                    )}
+                </div>
             </div>
         </div>
     );

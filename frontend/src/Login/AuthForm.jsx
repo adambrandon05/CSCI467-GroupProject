@@ -42,7 +42,7 @@ export default function AuthForm() {
             }
 
             localStorage.removeItem('user');
-            navigate('/home');
+            navigate('/products');
 
         } catch (error) {
             console.error(error);
@@ -146,12 +146,6 @@ export default function AuthForm() {
                             onChange={(e) => setPassword(e.target.value)}
                             required
                         />
-
-                        <a
-                            href='#'
-                            onClick={(e) => e.preventDefault()}>
-                            Forgot Password?
-                        </a>
 
                         {error && (
                             <p style={{ color: 'red' }}>
