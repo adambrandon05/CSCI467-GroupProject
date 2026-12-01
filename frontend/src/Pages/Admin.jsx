@@ -1,58 +1,145 @@
-
 import React, { useEffect, useState } from 'react';
 import Navbar from '../Navbar/Navbar';
 import './Admin.css';
 
-const API_URL = 'http://localhost:5000/api/admin/shipping';
+const API = 'http://localhost:5000/api/admin';
+const SHIPPING_API = `${API}/shipping`;
 
 export default function Admin() {
+    const [activeTab, setActiveTab] = useState('orders');
+
+    // Orders
+    const [orders, setOrders] = useState([]);
+    const [ordersLoading, setOrdersLoading] = useState(false);
+    const [selectedOrder, setSelectedOrder] = useState(null);
+    const [orderDetails, setOrderDetails] = useState(null);
+    const [detailsLoading, setDetailsLoading] = useState(false);
+
+    const [filters, setFilters] = useState({
+        startDate: '',
+        endDate: '',
+        status: '',
+        minTotal: '',
+        maxTotal: ''
+    });
+
+    // Shipping rates
     const [shippingRates, setShippingRates] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [shippingLoading, setShippingLoading] = useState(true);
+    const [savingId, setSavingId] = useState(null);
+    const [editingId, setEditingId] = useState(null);
+
+    // Shared feedback messages
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
-    const [savingId, setSavingId] = useState(null);
 
-    // Load shipping rates from the backend
-    async function loadShippingRates() {
+    async function apiRequest(url, options = {}) {
+        const response = await fetch(url, {
+            ...options,
+            credentials: 'include',
+            headers: {
+                ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+                ...options.headers
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || 'Request failed');
+        }
+
+        return data;
+    }
+
+    async function loadOrders(filtersToUse = filters) {
         try {
-            setLoading(true);
+            setOrdersLoading(true);
             setError('');
 
-            const response = await fetch(API_URL, {
-                credentials: 'include'
+            const params = new URLSearchParams();
+            Object.entries(filtersToUse).forEach(([key, value]) => {
+                if (value !== '') params.append(key, value);
             });
 
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.error || 'Failed to load shipping rates');
-            }
-
-            setShippingRates(data);
-        } catch (error) {
-            console.error(error);
-            setError(error.message);
+            const data = await apiRequest(`${API}/orders?${params.toString()}`);
+            setOrders(Array.isArray(data) ? data : []);
+        } catch (err) {
+            console.error(err);
+            setError(err.message);
         } finally {
-            setLoading(false);
+            setOrdersLoading(false);
+        }
+    }
+
+    async function loadShippingRates() {
+        try {
+            setShippingLoading(true);
+            setError('');
+
+            const data = await apiRequest(SHIPPING_API);
+            setShippingRates(Array.isArray(data) ? data : []);
+        } catch (err) {
+            console.error(err);
+            setError(err.message);
+        } finally {
+            setShippingLoading(false);
+        }
+    }
+
+    async function loadOrderDetails(orderId) {
+        try {
+            setDetailsLoading(true);
+            setError('');
+
+            const data = await apiRequest(`${API}/orders/${orderId}`);
+            setSelectedOrder(orderId);
+            setOrderDetails(data);
+        } catch (err) {
+            console.error(err);
+            setError(err.message);
+        } finally {
+            setDetailsLoading(false);
         }
     }
 
     useEffect(() => {
+        loadOrders();
         loadShippingRates();
     }, []);
 
-    // Change a value directly in the table
+    function updateFilter(event) {
+        const { name, value } = event.target;
+        setFilters(previous => ({ ...previous, [name]: value }));
+    }
+
+    function clearFilters() {
+        const emptyFilters = {
+            startDate: '',
+            endDate: '',
+            status: '',
+            minTotal: '',
+            maxTotal: ''
+        };
+
+        setFilters(emptyFilters);
+        loadOrders(emptyFilters);
+    }
+
+    function closeOrderDetails() {
+        setSelectedOrder(null);
+        setOrderDetails(null);
+    }
+
+    // Inline shipping-rate table handlers
     function handleRateChange(id, field, value) {
         setShippingRates(currentRates =>
             currentRates.map(rate =>
-                rate.id === id
-                    ? { ...rate, [field]: value }
-                    : rate
+                rate.id === id ? { ...rate, [field]: value } : rate
             )
         );
     }
 
-    // Add a blank row to the table
     function handleAddRate() {
         const newRate = {
             id: `new-${Date.now()}`,
@@ -62,16 +149,12 @@ export default function Admin() {
             isNew: true
         };
 
-        setShippingRates(currentRates => [
-            ...currentRates,
-            newRate
-        ]);
-
+        setShippingRates(currentRates => [...currentRates, newRate]);
+        setEditingId(newRate.id);
         setMessage('');
         setError('');
     }
 
-    // Save a new or existing shipping rate
     async function handleSaveRate(rate) {
         try {
             setSavingId(rate.id);
@@ -101,62 +184,44 @@ export default function Admin() {
                 throw new Error('Please enter valid weight and charge values.');
             }
 
-            const isNew = rate.isNew;
-
-            const url = isNew
-                ? API_URL
-                : `${API_URL}/${rate.id}`;
-
-            const response = await fetch(url, {
-                method: isNew ? 'POST' : 'PUT',
-                credentials: 'include',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    min_weight: minWeight,
-                    max_weight: maxWeight,
-                    charge: charge
-                })
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(
-                    data.error || 'Failed to save shipping rate'
-                );
-            }
+            const isNew = Boolean(rate.isNew);
+            const responseData = await apiRequest(
+                isNew ? SHIPPING_API : `${SHIPPING_API}/${rate.id}`,
+                {
+                    method: isNew ? 'POST' : 'PUT',
+                    body: JSON.stringify({
+                        min_weight: minWeight,
+                        max_weight: maxWeight,
+                        charge
+                    })
+                }
+            );
 
             setMessage(
                 isNew
                     ? 'Shipping rate added successfully.'
                     : 'Shipping rate updated successfully.'
             );
-
+            setEditingId(null);
             await loadShippingRates();
-        } catch (error) {
-            console.error(error);
-            setError(error.message);
+        } catch (err) {
+            console.error(err);
+            setError(err.message);
         } finally {
             setSavingId(null);
         }
     }
 
-    // Delete a shipping rate
     async function handleDeleteRate(rate) {
         if (rate.isNew) {
             setShippingRates(currentRates =>
                 currentRates.filter(item => item.id !== rate.id)
             );
+            if (editingId === rate.id) setEditingId(null);
             return;
         }
 
-        const confirmed = window.confirm(
-            'Are you sure you want to delete this shipping rate?'
-        );
-
-        if (!confirmed) {
+        if (!window.confirm('Are you sure you want to delete this shipping rate?')) {
             return;
         }
 
@@ -164,178 +229,374 @@ export default function Admin() {
             setError('');
             setMessage('');
 
-            const response = await fetch(
-                `${API_URL}/${rate.id}`,
-                {
-                    method: 'DELETE',
-                    credentials: 'include'
-                }
-            );
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(
-                    data.error || 'Failed to delete shipping rate'
-                );
-            }
+            await apiRequest(`${SHIPPING_API}/${rate.id}`, {
+                method: 'DELETE'
+            });
 
             setMessage('Shipping rate deleted successfully.');
-
             await loadShippingRates();
-        } catch (error) {
-            console.error(error);
-            setError(error.message);
+        } catch (err) {
+            console.error(err);
+            setError(err.message);
         }
     }
 
     return (
+        <>
+        <Navbar />
         <div className="admin-page">
-            <Navbar />
+           
 
             <main className="admin-container">
                 <h2>Admin Dashboard</h2>
 
-                <section className="admin-section">
-                    <div className="shipping-header">
-                        <h3>Shipping Rates</h3>
+                <div className="admin-tabs">
+                    <button
+                        type="button"
+                        className={activeTab === 'orders' ? 'active' : ''}
+                        onClick={() => {
+                            setActiveTab('orders');
+                            setMessage('');
+                            setError('');
+                        }}
+                    >
+                        Orders
+                    </button>
 
-                        <button
-                            type="button"
-                            onClick={handleAddRate}
+                    <button
+                        type="button"
+                        className={activeTab === 'shipping' ? 'active' : ''}
+                        onClick={() => {
+                            setActiveTab('shipping');
+                            setMessage('');
+                            setError('');
+                        }}
+                    >
+                        Shipping Rates
+                    </button>
+                </div>
+
+                {message && <p className="admin-success">{message}</p>}
+                {error && <p className="admin-error">{error}</p>}
+
+                {activeTab === 'orders' && (
+                    <section className="admin-section">
+                        
+
+                        <form
+                            className="admin-filters"
+                            onSubmit={event => {
+                                event.preventDefault();
+                                loadOrders();
+                            }}
                         >
-                            + Add Rate
-                        </button>
-                    </div>
+                            <label>
+                                Start Date
+                                <input
+                                    type="date"
+                                    name="startDate"
+                                    value={filters.startDate}
+                                    onChange={updateFilter}
+                                />
+                            </label>
 
-                    <p className="shipping-description">
-                        Edit weight brackets and shipping charges
-                        directly in the table.
-                    </p>
+                            <label>
+                                End Date
+                                <input
+                                    type="date"
+                                    name="endDate"
+                                    value={filters.endDate}
+                                    onChange={updateFilter}
+                                />
+                            </label>
 
-                    {message && (
-                        <p className="admin-success">
-                            {message}
-                        </p>
-                    )}
+                            <label>
+                                Status
+                                <select
+                                    name="status"
+                                    value={filters.status}
+                                    onChange={updateFilter}
+                                >
+                                    <option value="">All statuses</option>
+                                    <option value="authorized">Authorized</option>
+                                    <option value="shipped">Shipped</option>
+                                </select>
+                            </label>
 
-                    {error && (
-                        <p className="admin-error">
-                            {error}
-                        </p>
-                    )}
+                            <label>
+                                Minimum Total
+                                <input
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    name="minTotal"
+                                    value={filters.minTotal}
+                                    onChange={updateFilter}
+                                />
+                            </label>
 
-                    {loading ? (
-                        <p>Loading shipping rates...</p>
-                    ) : (
-                        <div className="admin-table-wrapper">
-                            <table className="admin-table shipping-table">
-                                <thead>
-                                    <tr>
-                                        <th>Minimum Weight</th>
-                                        <th>Maximum Weight</th>
-                                        <th>Shipping Charge ($)</th>
-                                        <th>Actions</th>
-                                    </tr>
-                                </thead>
+                            <label>
+                                Maximum Total
+                                <input
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    name="maxTotal"
+                                    value={filters.maxTotal}
+                                    onChange={updateFilter}
+                                />
+                            </label>
 
-                                <tbody>
-                                    {shippingRates.length === 0 ? (
+                            <button type="submit">Search Orders</button>
+                            <button type="button" onClick={clearFilters}>
+                                Clear Filters
+                            </button>
+                        </form>
+
+                        {ordersLoading ? (
+                            <p>Loading orders...</p>
+                        ) : (
+                            <div className="admin-table-wrapper">
+                                <table className="admin-table">
+                                    <thead>
                                         <tr>
-                                            <td colSpan="4">
-                                                No shipping rates found.
-                                                Click Add Rate to create one.
-                                            </td>
+                                            <th>Order ID</th>
+                                            <th>Customer</th>
+                                            <th>Email</th>
+                                            <th>Date</th>
+                                            <th>Status</th>
+                                            <th>Total</th>
+                                            <th>Details</th>
                                         </tr>
-                                    ) : (
-                                        shippingRates.map(rate => (
-                                            <tr key={rate.id}>
+                                    </thead>
+                                    <tbody>
+                                        {orders.map(order => (
+                                            <tr key={order.id}>
+                                                <td>{order.id}</td>
+                                                <td>{order.customer_name || 'Guest'}</td>
                                                 <td>
-                                                    <input
-                                                        type="number"
-                                                        min="0"
-                                                        step="0.01"
-                                                        value={rate.min_weight}
-                                                        onChange={event =>
-                                                            handleRateChange(
-                                                                rate.id,
-                                                                'min_weight',
-                                                                event.target.value
-                                                            )
-                                                        }
-                                                    />
+                                                    {order.customer_email ||
+                                                        order.guest_email ||
+                                                        'N/A'}
                                                 </td>
-
                                                 <td>
-                                                    <input
-                                                        type="number"
-                                                        min="0"
-                                                        step="0.01"
-                                                        value={rate.max_weight}
-                                                        onChange={event =>
-                                                            handleRateChange(
-                                                                rate.id,
-                                                                'max_weight',
-                                                                event.target.value
-                                                            )
-                                                        }
-                                                    />
+                                                    {order.order_date
+                                                        ? new Date(order.order_date).toLocaleDateString()
+                                                        : 'N/A'}
                                                 </td>
-
+                                                <td>{order.status}</td>
+                                                <td>${Number(order.total).toFixed(2)}</td>
                                                 <td>
-                                                    <input
-                                                        type="number"
-                                                        min="0"
-                                                        step="0.01"
-                                                        value={rate.charge}
-                                                        onChange={event =>
-                                                            handleRateChange(
-                                                                rate.id,
-                                                                'charge',
-                                                                event.target.value
-                                                            )
-                                                        }
-                                                    />
-                                                </td>
-
-                                                <td className="shipping-actions">
                                                     <button
                                                         type="button"
-                                                        onClick={() =>
-                                                            handleSaveRate(rate)
-                                                        }
-                                                        disabled={
-                                                            savingId === rate.id
-                                                        }
+                                                        onClick={() => loadOrderDetails(order.id)}
                                                     >
-                                                        {savingId === rate.id
-                                                            ? 'Saving...'
-                                                            : rate.isNew
-                                                                ? 'Add'
-                                                                : 'Save'}
-                                                    </button>
-
-                                                    <button
-                                                        type="button"
-                                                        className="delete-rate-button"
-                                                        onClick={() =>
-                                                            handleDeleteRate(rate)
-                                                        }
-                                                    >
-                                                        {rate.isNew
-                                                            ? 'Cancel'
-                                                            : 'Delete'}
+                                                        View
                                                     </button>
                                                 </td>
                                             </tr>
-                                        ))
-                                    )}
-                                </tbody>
-                            </table>
+                                        ))}
+                                    </tbody>
+                                </table>
+
+                                {orders.length === 0 && <p>No orders found.</p>}
+                            </div>
+                        )}
+
+                        {detailsLoading && <p>Loading order details...</p>}
+
+                        {orderDetails && orderDetails.order && (
+                            <div className="admin-order-details">
+                                <div className="admin-details-header">
+                                    <h3>Order #{orderDetails.order.id}</h3>
+                                    <button type="button" onClick={closeOrderDetails}>
+                                        Close
+                                    </button>
+                                </div>
+
+                                <h4>Customer Information</h4>
+                                <p>
+                                    Name: {orderDetails.order.customer_name || 'Guest'}
+                                </p>
+                                <p>
+                                    Email: {orderDetails.order.customer_email ||
+                                        orderDetails.order.guest_email ||
+                                        'N/A'}
+                                </p>
+                                <p>
+                                    Shipping Address: {orderDetails.order.shipping_address || 'N/A'}
+                                </p>
+
+                                <h4>Items</h4>
+                                <table className="admin-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th>Weight</th>
+                                            <th>Quantity</th>
+                                            <th>Unit Price</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {(orderDetails.items || []).map((item, index) => (
+                                            <tr key={item.id || index}>
+                                                <td>{item.name}</td>
+                                                <td>{item.weight}</td>
+                                                <td>{item.quantity}</td>
+                                                <td>${Number(item.unit_price).toFixed(2)}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+
+                                <h4>Payments</h4>
+                                <pre>{JSON.stringify(orderDetails.payments || [], null, 2)}</pre>
+
+                                <h4>Shipments</h4>
+                                <pre>{JSON.stringify(orderDetails.shipments || [], null, 2)}</pre>
+                            </div>
+                        )}
+                    </section>
+                )}
+
+                {activeTab === 'shipping' && (
+                    <section className="admin-section">
+                        <div className="shipping-header">
+                            <h3>Shipping Rates</h3>
+                            <button type="button" onClick={handleAddRate}>
+                                + Add Rate
+                            </button>
                         </div>
-                    )}
-                </section>
+
+                        <p className="shipping-description">
+                            Edit weight brackets and shipping charges directly in the table.
+                        </p>
+
+                        {shippingLoading ? (
+                            <p>Loading shipping rates...</p>
+                        ) : (
+                            <div className="admin-table-wrapper">
+                                <table className="admin-table shipping-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Minimum Weight</th>
+                                            <th>Maximum Weight</th>
+                                            <th>Shipping Charge ($)</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {shippingRates.length === 0 ? (
+                                            <tr>
+                                                <td colSpan="4">
+                                                    No shipping rates found. Click Add Rate to create one.
+                                                </td>
+                                            </tr>
+                                        ) : (
+                                            shippingRates.map(rate => {
+                                                const isEditing = editingId === rate.id;
+
+                                                return (
+                                                    <tr key={rate.id}>
+                                                        <td>
+                                                            {isEditing ? (
+                                                                <input
+                                                                    type="number"
+                                                                    min="0"
+                                                                    step="0.01"
+                                                                    value={rate.min_weight}
+                                                                    onChange={event =>
+                                                                        handleRateChange(
+                                                                            rate.id,
+                                                                            'min_weight',
+                                                                            event.target.value
+                                                                        )
+                                                                    }
+                                                                />
+                                                            ) : (
+                                                                Number(rate.min_weight).toFixed(2)
+                                                            )}
+                                                        </td>
+                                                        <td>
+                                                            {isEditing ? (
+                                                                <input
+                                                                    type="number"
+                                                                    min="0"
+                                                                    step="0.01"
+                                                                    value={rate.max_weight}
+                                                                    onChange={event =>
+                                                                        handleRateChange(
+                                                                            rate.id,
+                                                                            'max_weight',
+                                                                            event.target.value
+                                                                        )
+                                                                    }
+                                                                />
+                                                            ) : (
+                                                                Number(rate.max_weight).toFixed(2)
+                                                            )}
+                                                        </td>
+                                                        <td>
+                                                            {isEditing ? (
+                                                                <input
+                                                                    type="number"
+                                                                    min="0"
+                                                                    step="0.01"
+                                                                    value={rate.charge}
+                                                                    onChange={event =>
+                                                                        handleRateChange(
+                                                                            rate.id,
+                                                                            'charge',
+                                                                            event.target.value
+                                                                        )
+                                                                    }
+                                                                />
+                                                            ) : (
+                                                                `$${Number(rate.charge).toFixed(2)}`
+                                                            )}
+                                                        </td>
+                                                        <td className="shipping-actions">
+                                                            {isEditing ? (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => handleSaveRate(rate)}
+                                                                    disabled={savingId === rate.id}
+                                                                >
+                                                                    {savingId === rate.id
+                                                                        ? 'Saving...'
+                                                                        : rate.isNew
+                                                                            ? 'Add'
+                                                                            : 'Save'}
+                                                                </button>
+                                                            ) : (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => setEditingId(rate.id)}
+                                                                >
+                                                                    Edit
+                                                                </button>
+                                                            )}
+
+                                                            <button
+                                                                type="button"
+                                                                className="delete-rate-button"
+                                                                onClick={() => handleDeleteRate(rate)}
+                                                            >
+                                                                {rate.isNew ? 'Cancel' : 'Delete'}
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            })
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                    </section>
+                )}
             </main>
-        </div>
+       </div>
+        </>
     );
 }
