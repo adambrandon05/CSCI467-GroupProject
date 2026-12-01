@@ -6,7 +6,7 @@ import './ProductDetails.css';
 
 export default function ProductDetails() {
     const { id } = useParams();
-    const product = products.find((item) => item.id === Number(id));
+   // const product = products.find((item) => item.id === Number(id));
 
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(true);

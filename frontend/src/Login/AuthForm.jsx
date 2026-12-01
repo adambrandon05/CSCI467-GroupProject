@@ -36,13 +36,21 @@ export default function AuthForm() {
 
             const data = await response.json();
 
+
             if (!response.ok) {
                 setError(data.error || 'Login failed');
                 return;
             }
 
             localStorage.removeItem('user');
-            navigate('/home');
+
+            // Navigate to admin page
+            if (data.user.role === 'admin') {
+                 navigate('/admin');
+                 // Else navigate to customer page
+                } else { 
+                    navigate('/home');
+                }
 
         } catch (error) {
             console.error(error);
