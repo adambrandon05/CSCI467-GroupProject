@@ -52,7 +52,7 @@ export default function ProductDetails() {
                     },
                     body: JSON.stringify({
                         productId: Number(id),
-                        quantity: quantity
+                        quantity: product.stockStatus === 'Low Stock' ? 1 : quantity
                     })
                 }
             );
@@ -103,7 +103,7 @@ export default function ProductDetails() {
                                 {product.stockStatus}
                             </p>
 
-                            {product.stockStatus !== 'Out of Stock' && (
+                            {product.stockStatus === 'In Stock' && (
                                 <>
                                     <div className="product-quantity">
                                         <label htmlFor="quantity">

@@ -18,6 +18,20 @@ exports.register = async (req, res) => {
             });
         }
 
+        if (password.length < 6 || password.length > 64) {
+            return res.status(400).json({
+                error: 'Password must be between 6 and 64 characters long'
+            });
+        }
+
+        if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(400).json({
+                error: 'Please enter a valid email address'
+            });
+        }
+
+
+
         const normalizedEmail = email.trim().toLowerCase();
 
         const existingUsers = await db.query(

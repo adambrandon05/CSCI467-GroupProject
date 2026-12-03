@@ -97,6 +97,9 @@
     gap: 10px;
     margin-top: 20px;
 }
+.cart-empty {
+    justify-content: center;
+}
 
 .cart-button {
     display: inline-block;
