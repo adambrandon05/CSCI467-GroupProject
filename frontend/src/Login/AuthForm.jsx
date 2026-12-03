@@ -36,14 +36,20 @@ export default function AuthForm() {
 
             const data = await response.json();
 
+
             if (!response.ok) {
                 setError(data.error || 'Login failed');
                 return;
             }
 
             localStorage.removeItem('user');
-            navigate('/products');
 
+            // Navigate to admin page
+            if (data.user.role === 'admin') {
+                 navigate('/admin');
+                 // Else navigate to customer page
+            }
+            navigate('/products');
         } catch (error) {
             console.error(error);
             setError('Could not connect to server');

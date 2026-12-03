@@ -41,6 +41,7 @@ export default function Navbar() {
             }
 
             localStorage.removeItem('user');
+            setRoll(null);
             navigate('/');
         } catch (error) {
             console.error('Logout failed:', error);
@@ -56,15 +57,17 @@ export default function Navbar() {
                 <Link to="/products">Products</Link>
                 <Link to="/mycart">My Cart</Link>
                 <Link to="/checkout">Checkout</Link>
+      
                 {(role === 'employee' || role === 'admin') && (
                     <Link to="/warehouse">Warehouse</Link>
                 )}
                 {(role === 'employee' || role === 'admin') && (
                     <Link to="/receiving">Receiving</Link>
                 )}
-                {(role === 'admin') && (
+                {role === 'admin' && (
                     <Link to="/admin">Admin</Link>
                 )}
+
                 <button
                     className="navbar-logout"
                     onClick={handleLogout}

@@ -16,6 +16,7 @@ import CheckOut from './Pages/CheckOut';
 import Products from './Pages/Products';
 import ProductDetails from './Pages/ProductDetails';
 import WarehouseOrders from './Pages/WarehouseOrders';
+import Admin from './Pages/Admin';
 
 function ProtectedRoute() {
     const [authenticated, setAuthenticated] = useState(null);
@@ -69,6 +70,7 @@ function App() {
                 <Route path="/checkout" element={<CheckOut />} />
                 <Route path="/products" element={<Products />} />
                 <Route path="/products/:id" element={<ProductDetails />} />
+                <Route path="/admin" element={<Admin />} />
 
                 <Route element={<ProtectedRoute />}>
                     <Route
