@@ -17,10 +17,14 @@ exports.getOrders = async (req, res) => {
 // Get order details
 exports.getOrderById = async (req, res) => {
     try {
-        const orders = await db.query(
-            'SELECT * FROM orders WHERE id = ?',
-            [req.params.id]
-        );
+        const orders = await db.query(`
+            SELECT orders.*,
+                users.name AS customer_name,
+                users.email AS customer_email
+            FROM orders
+            JOIN users ON orders.user_id = users.id
+            WHERE orders.id = ?
+        `, [req.params.id]);
 
         if (orders.length === 0) {
             return res.status(404).json({

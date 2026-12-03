@@ -18,10 +18,8 @@ CREATE TABLE inventory (
     product_id INT NOT NULL UNIQUE,
     available_quantity INT NOT NULL DEFAULT 0,
 
-    FOREIGN KEY (product_id)
-        REFERENCES parts(number)
+    FOREIGN KEY (product_id) REFERENCES parts(number)
 );
-
 
 -- CARTS
 
@@ -30,10 +28,8 @@ CREATE TABLE carts (
     user_id INT UNSIGNED NOT NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'active',
 
-    FOREIGN KEY (user_id)
-        REFERENCES users(id)
+    FOREIGN KEY (user_id) REFERENCES users(id)
 );
-
 
 -- CART ITEMS
 
@@ -45,13 +41,10 @@ CREATE TABLE cart_items (
 
     UNIQUE (cart_id, product_id),
 
-    FOREIGN KEY (cart_id)
-        REFERENCES carts(id) ON DELETE CASCADE,
+    FOREIGN KEY (cart_id) REFERENCES carts(id) ON DELETE CASCADE,
 
-    FOREIGN KEY (product_id)
-        REFERENCES parts(number)
+    FOREIGN KEY (product_id) REFERENCES parts(number)
 );
-
 
 -- SHIPPING RATES
 
@@ -61,7 +54,6 @@ CREATE TABLE shipping_rates (
     max_weight DECIMAL(8,2) NOT NULL,
     charge DECIMAL(8,2) NOT NULL
 );
-
 
 -- ORDERS
 
@@ -73,10 +65,8 @@ CREATE TABLE orders (
     status VARCHAR(30) NOT NULL DEFAULT 'pending',
     shipping_address TEXT NOT NULL,
 
-    FOREIGN KEY (user_id)
-        REFERENCES users(id)
+    FOREIGN KEY (user_id) REFERENCES users(id)
 );
-
 
 -- ORDER ITEMS
 
@@ -87,13 +77,10 @@ CREATE TABLE order_items (
     quantity INT NOT NULL,
     unit_price DECIMAL(8,2) NOT NULL,
 
-    FOREIGN KEY (order_id)
-        REFERENCES orders(id) ON DELETE CASCADE,
+    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
 
-    FOREIGN KEY (product_id)
-        REFERENCES parts(number)
+    FOREIGN KEY (product_id) REFERENCES parts(number)
 );
-
 
 -- SHIPMENTS
 
@@ -105,13 +92,10 @@ CREATE TABLE shipments (
     shipping_status VARCHAR(30) NOT NULL DEFAULT 'pending',
     shipping_cost DECIMAL(8,2) NOT NULL,
 
-    FOREIGN KEY (order_id)
-        REFERENCES orders(id),
+    FOREIGN KEY (order_id) REFERENCES orders(id),
 
-    FOREIGN KEY (rate_id)
-        REFERENCES shipping_rates(id)
+    FOREIGN KEY (rate_id) REFERENCES shipping_rates(id)
 );
-
 
 -- PAYMENTS
 
@@ -120,11 +104,10 @@ CREATE TABLE payments (
     order_id INT UNSIGNED NOT NULL,
     amount DECIMAL(10,2) NOT NULL,
     payment_status VARCHAR(30) NOT NULL,
+    payment_reference VARCHAR(50) DEFAULT NULL,
 
-    FOREIGN KEY (order_id)
-        REFERENCES orders(id)
+    FOREIGN KEY (order_id) REFERENCES orders(id)
 );
-
 
 -- REVIEWS
 
@@ -135,13 +118,10 @@ CREATE TABLE reviews (
     rating INT NOT NULL,
     comment TEXT NOT NULL,
 
-    FOREIGN KEY (user_id)
-        REFERENCES users(id),
+    FOREIGN KEY (user_id) REFERENCES users(id),
 
-    FOREIGN KEY (product_id)
-        REFERENCES parts(number)
+    FOREIGN KEY (product_id) REFERENCES parts(number)
 );
-
 
 -- INVENTORY TRANSACTIONS
 
@@ -153,9 +133,7 @@ CREATE TABLE inventory_transactions (
     transaction_type VARCHAR(100) NOT NULL,
     transaction_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    FOREIGN KEY (product_id)
-        REFERENCES parts(number),
+    FOREIGN KEY (product_id) REFERENCES parts(number),
 
-    FOREIGN KEY (user_id)
-        REFERENCES users(id)
+    FOREIGN KEY (user_id) REFERENCES users(id)
 );

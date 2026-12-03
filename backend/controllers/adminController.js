@@ -78,7 +78,7 @@ exports.getOrderById = async (req, res) => {
                     users.name AS customer_name,
                     users.email AS customer_email
              FROM orders
-             LEFT JOIN users ON users.id = orders.user_id
+             JOIN users ON users.id = orders.user_id
              WHERE orders.id = ?`,
             [req.params.id]
         );
@@ -90,16 +90,16 @@ exports.getOrderById = async (req, res) => {
         }
 
         const items = await db.query(
-            `SELECT products.name,
-                    products.weight,
-                    order_items.quantity,
-                    order_items.unit_price
-             FROM order_items
-             JOIN products
-                 ON products.id = order_items.product_id
-             WHERE order_items.order_id = ?`,
-            [req.params.id]
-        );
+        `SELECT parts.description AS name,
+                parts.weight,
+                order_items.quantity,
+                order_items.unit_price
+        FROM order_items
+        JOIN parts
+            ON parts.number = order_items.product_id
+        WHERE order_items.order_id = ?`,
+        [req.params.id]
+);
 
         const payments = await db.query(
             'SELECT * FROM payments WHERE order_id = ?',

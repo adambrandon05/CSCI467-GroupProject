@@ -449,11 +449,24 @@ export default function Admin() {
                                     </tbody>
                                 </table>
 
-                                <h4>Payments</h4>
-                                <pre>{JSON.stringify(orderDetails.payments || [], null, 2)}</pre>
+                                <h4>Payment Information</h4>
 
-                                <h4>Shipments</h4>
-                                <pre>{JSON.stringify(orderDetails.shipments || [], null, 2)}</pre>
+                                {orderDetails.payments.map(payment => (
+                                    <div key={payment.id}>
+                                        <p>Amount: ${Number(payment.amount).toFixed(2)}</p>
+                                        <p>Status: {payment.payment_status}</p>
+                                        <p>Authorization: {payment.payment_reference || 'N/A'}</p>
+                                    </div>
+                                ))}
+
+                                <h4>Shipping Information</h4>
+
+                                {orderDetails.shipments.map(shipment => (
+                                    <div key={shipment.id}>
+                                        <p>Shipping Cost: ${Number(shipment.shipping_cost).toFixed(2)}</p>
+                                        <p>Status: {shipment.shipping_status}</p>
+                                    </div>
+                                ))}
                             </div>
                         )}
                     </section>
