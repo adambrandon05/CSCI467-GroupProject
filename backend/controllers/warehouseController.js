@@ -29,10 +29,11 @@ exports.getOrderById = async (req, res) => {
         }
 
         const items = await db.query(`
-            SELECT products.name, order_items.quantity,
+            SELECT parts.description AS name,
+                   order_items.quantity,
                    order_items.unit_price
             FROM order_items
-            JOIN products ON products.id = order_items.product_id
+            JOIN parts ON parts.number = order_items.product_id
             WHERE order_items.order_id = ?
         `, [req.params.id]);
 

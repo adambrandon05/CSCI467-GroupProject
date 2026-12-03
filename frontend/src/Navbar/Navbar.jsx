@@ -41,6 +41,7 @@ export default function Navbar() {
             }
 
             localStorage.removeItem('user');
+            setRoll(null);
             navigate('/');
         } catch (error) {
             console.error('Logout failed:', error);
@@ -53,18 +54,18 @@ export default function Navbar() {
             <h1 className="navbar-title">Elgin+1 Engines</h1>
 
             <div className="navbar-links">
-                <Link to="/home">Home</Link>
-                <Link to="/shop">Shop</Link>
+                <Link to="/products">Products</Link>
                 <Link to="/mycart">My Cart</Link>
                 <Link to="/checkout">Checkout</Link>
-                <Link to="/products">Products</Link>
-
-                {role === 'employee' && (
+      
+                {(role === 'employee' || role === 'admin') && (
                     <Link to="/warehouse">Warehouse</Link>
                 )}
-
+                {(role === 'employee' || role === 'admin') && (
+                    <Link to="/receiving">Receiving</Link>
+                )}
                 {role === 'admin' && (
-                     <Link to="/admin">Admin</Link>
+                    <Link to="/admin">Admin</Link>
                 )}
 
                 <button
