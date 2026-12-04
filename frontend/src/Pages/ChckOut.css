@@ -1,0 +1,113 @@
+.checkout-page {
+    padding: 30px;
+    color: black;
+}
+
+.checkout-page h1 {
+    margin-top: 0;
+    color: black;
+}
+
+.checkout-page h2 {
+    margin-top: 30px;
+    margin-bottom: 16px;
+    color: black;
+}
+
+.checkout-page h3,
+.checkout-page p,
+.checkout-page strong {
+    color: black;
+}
+
+.checkout-fields {
+    display: grid;
+    gap: 20px;
+    max-width: 573px;
+}
+
+.checkout-row {
+    display: flex;
+    gap: 16px;
+}
+
+.checkout-row > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.checkout-page label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    color: black;
+}
+
+.checkout-page input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    background-color: white;
+    color: black;
+    caret-color: black;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+}
+
+.checkout-page input::placeholder {
+    color: #555;
+    opacity: 1;
+}
+
+.checkout-summary {
+    max-width: 573px;
+}
+
+.checkout-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid #ddd;
+}
+
+.checkout-item p {
+    margin: 8px 0 0;
+}
+
+.checkout-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    max-width: 573px;
+    margin-top: 30px;
+}
+
+.checkout-page a {
+    color: black;
+}
+
+.checkout-actions button {
+    padding: 10px 20px;
+    background-color: #033452;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.checkout-page .error {
+    color: #b00020;
+}
+
+@media (max-width: 500px) {
+    .checkout-page {
+        padding: 20px;
+    }
+}
