@@ -17,6 +17,7 @@ import Products from './Pages/Products';
 import ProductDetails from './Pages/ProductDetails';
 import WarehouseOrders from './Pages/WarehouseOrders';
 import Admin from './Pages/Admin';
+import Receiving from './Pages/Receiving';
 
 function ProtectedRoute() {
     const [authenticated, setAuthenticated] = useState(null);
@@ -77,6 +78,11 @@ function App() {
                         path="/warehouse"
                         element={<WarehouseOrders />}
                     />
+
+                    <Route
+                      path="/receiving"
+                      element={<Receiving />}
+                      />
                 </Route>
             </Routes>
         </BrowserRouter>
