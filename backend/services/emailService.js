@@ -20,7 +20,7 @@ Your order #${orderId} has been shipped!
 Thank you for shopping with Elgin+1 Store.`
     });
 }
-async function sendPaymentConfirmationEmail(email, name, orderId) {
+async function sendPaymentConfirmationEmail(email, name, orderId, authorizationNumber) {
     await transporter.sendMail({
         from: process.env.EMAIL_ADDRESS,
         to: email,
@@ -28,7 +28,7 @@ async function sendPaymentConfirmationEmail(email, name, orderId) {
         text: `Hello ${name},
 
 Your payment for order #${orderId} has been confirmed!
-${/*Confirmation Number: ${paymentConfirmationNumber}*/''}
+Confirmation Number: ${authorizationNumber}
 
 Thank you for shopping with Elgin+1.`
     });
