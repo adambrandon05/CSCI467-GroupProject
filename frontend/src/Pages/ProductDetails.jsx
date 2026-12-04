@@ -104,36 +104,36 @@ export default function ProductDetails() {
                             </p>
 
                             {product.stockStatus === 'In Stock' && (
-                                <>
-                                    <div className="product-quantity">
-                                        <label htmlFor="quantity">
-                                            Quantity:
-                                        </label>
+                                <div className="product-quantity">
+                                    <label htmlFor="quantity">
+                                        Quantity:
+                                    </label>
 
-                                        <select
-                                            id="quantity"
-                                            value={quantity}
-                                            onChange={(e) =>
-                                                setQuantity(Number(e.target.value))
-                                            }
-                                            disabled={adding}
-                                        >
-                                            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
-                                                <option key={num} value={num}>
-                                                    {num}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-
-                                    <button
-                                        className="add-to-cart"
-                                        onClick={handleAddToCart}
+                                    <select
+                                        id="quantity"
+                                        value={quantity}
+                                        onChange={(e) =>
+                                            setQuantity(Number(e.target.value))
+                                        }
                                         disabled={adding}
                                     >
-                                        {adding ? 'Adding...' : 'Add to Cart'}
-                                    </button>
-                                </>
+                                        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
+                                            <option key={num} value={num}>
+                                                {num}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            )}
+
+                            {product.stockStatus !== 'Out of Stock' && (
+                                <button
+                                    className="add-to-cart"
+                                    onClick={handleAddToCart}
+                                    disabled={adding}
+                                >
+                                    {adding ? 'Adding...' : 'Add to Cart'}
+                                </button>
                             )}
 
                             {error && (

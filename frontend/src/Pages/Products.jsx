@@ -6,8 +6,14 @@ import { Link } from 'react-router-dom';
 
 export default function Products() {
     const [products, setProducts] = useState([]);
-    const [search, setSearch] = useState('');
     const [error, setError] = useState('');
+    const [filters, setFilters] = useState({
+        search: '',
+        hideOutOfStock: false,
+        minPrice: '',
+        maxPrice: '',
+        sortOrder: 'default'
+    });
 
     useEffect(() => {
         async function loadProducts() {
@@ -32,9 +38,64 @@ export default function Products() {
     }, []);
 
     // Used to display matching products from search
-    const filteredProducts = products.filter((product) =>
-        (product.description || '').toLowerCase().includes(search.toLowerCase())
-    );
+    function updateFilter(event) {
+        const { name, value, type, checked } = event.target;
+
+        setFilters(previous => ({
+            ...previous,
+            [name]: type === 'checkbox' ? checked : value
+        }));
+    }
+
+    // Clear all filters
+    function clearFilters() {
+        setFilters({
+            search: '',
+            hideOutOfStock: false,
+            minPrice: '',
+            maxPrice: '',
+            sortOrder: 'default'
+        });
+    }
+
+    // Search, filter, and sort products
+    const filteredProducts = products
+        .filter(product => {
+            const matchesSearch =
+                (product.description || '')
+                    .toLowerCase()
+                    .includes(filters.search.toLowerCase());
+
+            const matchesStock =
+                !filters.hideOutOfStock ||
+                Number(product.available_quantity) > 0;
+
+            const matchesMinPrice =
+                filters.minPrice === '' ||
+                Number(product.price) >= Number(filters.minPrice);
+
+            const matchesMaxPrice =
+                filters.maxPrice === '' ||
+                Number(product.price) <= Number(filters.maxPrice);
+
+            return (
+                matchesSearch &&
+                matchesStock &&
+                matchesMinPrice &&
+                matchesMaxPrice
+            );
+        })
+        .sort((a, b) => {
+            if (filters.sortOrder === 'ascending') {
+                return Number(a.price) - Number(b.price);
+            }
+
+            if (filters.sortOrder === 'descending') {
+                return Number(b.price) - Number(a.price);
+            }
+
+            return 0;
+        });
 
     return (
         <div>
@@ -45,15 +106,95 @@ export default function Products() {
                 <h1 className="products-title">Our Products</h1>
                 <p>Browse available auto parts!</p>
 
-                <input
-                    className="products-search"
-                    type="text"
-                    placeholder="Search products"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
+                <div className="products-filters">
+
+                    <label htmlFor="productsearch">
+                        Search Products 
+                    </label>
+
+                    <input
+                        id="productsearch"
+                        className="products-search"
+                        type="text"
+                        name="search"
+                        placeholder="Search products"
+                        value={filters.search}
+                        onChange={updateFilter}
                 />
+                    <h3>Filter Products</h3>
+
+                    {/* Hide out-of-stock products */}
+                    <label className="stock-filter">
+                        <input
+                            type="checkbox"
+                            name="hideOutOfStock"
+                            checked={filters.hideOutOfStock}
+                            onChange={updateFilter}
+                        />
+                        Hide out-of-stock products
+                    </label>
+
+                    {/* Minimum and maximum price */}
+                    <div className="price-filters">
+                        <label>
+                            Minimum Price ($)
+                            <input
+                                type="number"
+                                name="minPrice"
+                                min="0"
+                                step="0.01"
+                                placeholder="0.00"
+                                value={filters.minPrice}
+                                onChange={updateFilter}
+                            />
+                        </label>
+
+                        <label>
+                            Maximum Price ($)
+                            <input
+                                type="number"
+                                name="maxPrice"
+                                min="0"
+                                step="0.01"
+                                placeholder="No maximum"
+                                value={filters.maxPrice}
+                                onChange={updateFilter}
+                            />
+                        </label>
+                    </div>
+
+                    {/* Sort by price */}
+                    <div className="sort-filter">
+                        <label htmlFor="sortOrder">
+                            Sort by:
+                        </label>
+
+                        <select
+                            id="sortOrder"
+                            name="sortOrder"
+                            value={filters.sortOrder}
+                            onChange={updateFilter}
+                        >
+                            <option value="default">Default order</option>
+                            <option value="ascending">Price: Lowest to Highest</option>
+                            <option value="descending">Price: Highest to Lowest</option>
+                        </select>
+                    </div>
+
+                    <button
+                        type="button"
+                        className="clear-filters"
+                        onClick={clearFilters}
+                    >
+                        Clear Filters
+                    </button>
+                </div>
 
                 {error && <p>{error}</p>}
+
+                <p className="product-count">
+                    Showing {filteredProducts.length} of {products.length} products
+                </p>
 
                 <div className="products-grid">
                     {filteredProducts.map((product) => (
@@ -73,6 +214,10 @@ export default function Products() {
                             </Link>
                         </div>
                     ))}
+
+                    {filteredProducts.length === 0 && !error && (
+                        <p>No products match your filters.</p>
+                    )}
                 </div>
             </div>
         </div>

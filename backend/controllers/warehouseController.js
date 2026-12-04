@@ -1,4 +1,5 @@
 const db = require('../config/database');
+const { sendShippingEmail } = require('../services/emailService');
 
 // Get orders waiting to ship
 exports.getOrders = async (req, res) => {
@@ -20,7 +21,7 @@ exports.getOrderById = async (req, res) => {
         const orders = await db.query(`
             SELECT orders.*,
                 users.name AS customer_name,
-                users.email AS customer_email
+                orders.email AS customer_email
             FROM orders
             JOIN users ON orders.user_id = users.id
             WHERE orders.id = ?
@@ -98,7 +99,25 @@ exports.shipOrder = async (req, res) => {
             });
         }
 
+        const customers = await conn.query(`
+            SELECT users.name, orders.email
+            FROM orders
+            JOIN users ON orders.user_id = users.id
+            WHERE orders.id = ?
+        `, [req.params.id]);
+
         await conn.commit();
+
+        try {
+            await sendShippingEmail(
+                customers[0].email,
+                customers[0].name,
+                req.params.id
+            );
+        } catch (error) {
+            console.error('Failed to send shipping email:', error);
+        }
+
         res.json({ message: 'Order shipped successfully' });
 
     } catch (error) {
@@ -112,6 +131,7 @@ exports.shipOrder = async (req, res) => {
 
         console.error(error);
         res.status(500).json({ error: 'Failed to ship order' });
+
     } finally {
         if (conn) conn.release();
     }

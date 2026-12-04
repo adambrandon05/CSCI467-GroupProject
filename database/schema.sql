@@ -64,6 +64,7 @@ CREATE TABLE orders (
     total DECIMAL(10,2) NOT NULL,
     status VARCHAR(30) NOT NULL DEFAULT 'pending',
     shipping_address TEXT NOT NULL,
+    email VARCHAR(255) NOT NULL,
 
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
