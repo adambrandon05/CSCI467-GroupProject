@@ -99,7 +99,7 @@
 }
 
 .admin-table tr:nth-child(even) {
-    background: #f2f2f2;
+    background: #ffffff;
 }
 
 .admin-order-details {
@@ -151,6 +151,8 @@
 }
 
 .admin-container h2 {
+color: #112233;
+    font-size: 36px;
     margin-bottom: 25px;
 }
 
