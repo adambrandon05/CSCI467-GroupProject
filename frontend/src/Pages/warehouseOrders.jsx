@@ -281,7 +281,15 @@ export default function WarehouseOrders() {
                             </div>
 
                             <h3>Order Information</h3>
+                            <p>
+                                <strong>Customer:</strong>{' '}
+                                {order.customer_name}
+                            </p>
 
+                            <p>
+                                <strong>Email:</strong>{' '}
+                                {order.customer_email}
+                            </p>
                             <p>
                                 <strong>Date:</strong>{' '}
                                 {new Date(order.order_date).toLocaleDateString()}
@@ -353,7 +361,7 @@ export default function WarehouseOrders() {
                                     <>
                                         <p>Amount: ${Number(payment.amount).toFixed(2)}</p>
                                         <p>Status: {payment.payment_status}</p>
-                                        <p>Authorization: {payment.payment_reference}</p>
+                                        <p>Authorization: {payment.payment_reference || 'N/A'}</p>
                                     </>
                                 ) : (
                                     <p>No payment information available.</p>

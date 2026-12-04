@@ -186,7 +186,7 @@ export default function Cart() {
                     </div>
                 )}
 
-                <div className="cart-actions">
+                <div className={items.length === 0 ? "cart-actions cart-empty" : "cart-actions"}>
                     <Link to="/products" className="cart-button">
                         Continue Shopping
                     </Link>

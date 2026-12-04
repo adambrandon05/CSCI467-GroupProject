@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
@@ -41,7 +40,7 @@ export default function Navbar() {
             }
 
             localStorage.removeItem('user');
-            setRoll(null);
+            setRole(null);
             navigate('/');
         } catch (error) {
             console.error('Logout failed:', error);
@@ -57,23 +56,34 @@ export default function Navbar() {
                 <Link to="/products">Products</Link>
                 <Link to="/mycart">My Cart</Link>
                 <Link to="/checkout">Checkout</Link>
-      
+
                 {(role === 'employee' || role === 'admin') && (
                     <Link to="/warehouse">Warehouse</Link>
                 )}
+
                 {(role === 'employee' || role === 'admin') && (
                     <Link to="/receiving">Receiving</Link>
                 )}
+
                 {role === 'admin' && (
                     <Link to="/admin">Admin</Link>
                 )}
 
-                <button
-                    className="navbar-logout"
-                    onClick={handleLogout}
-                >
-                    Logout
-                </button>
+                {role ? (
+                    <button
+                        className="navbar-logout"
+                        onClick={handleLogout}
+                    >
+                        Logout
+                    </button>
+                ) : (
+                    <button
+                        className="navbar-logout"
+                        onClick={() => navigate('/')}
+                    >
+                        Login
+                    </button>
+                )}
             </div>
         </nav>
     );
