@@ -116,3 +116,99 @@ exports.shipOrder = async (req, res) => {
         if (conn) conn.release();
     }
 };
+    exports.getInventory = async (req, res) => {
+        try {
+            const products = await db.query(`
+                SELECT parts.number AS product_id,
+                parts.description AS name,
+                COALESCE(inventory.available_quantity, 0)
+                AS available_quantity
+                FROM parts
+                LEFT JOIN inventory
+                ON parts.number = inventory.product_id
+                ORDER BY parts.description
+                `);
+
+                res.json(products);
+
+        }
+        catch (error) {
+            console.error(error);
+            res.status(500).json({
+                error: 'Failed to get inventory'
+            });
+        }
+    }
+    exports.receiveInventory = async (req, res) => {
+        let conn;
+
+        const productId = Number(req.params.id);
+        const quantity = Number(req.body.quantity);
+
+        if (!Number.isInteger(quantity) || quantity <= 0) {
+            return res.status(400).json({
+                error: 'Enter valid quantity'
+            });
+        }
+
+        try {
+            conn = await db.getConnection();
+            await conn.beginTransaction();
+
+            const products = await conn.query(
+                'SELECT number FROM parts WHERE number = ?',
+                [productId]
+            );
+
+            if (products.length == 0) {
+                await conn.rollback();
+
+                return res.status(404).json({
+                    error: 'Product not found'
+                });
+            }
+            await conn.query(`
+            INSERT INTO inventory
+                (product_id, available_quantity)
+            VALUES (?, ?)
+            ON DUPLICATE KEY UPDATE
+                available_quantity = available_quantity + ?
+        `, [productId, quantity, quantity]);
+
+        await conn.query(`
+            INSERT INTO inventory_transactions
+                (product_id, user_id, quantity_change,
+                 transaction_type)
+            VALUES (?, ?, ?, ?)
+        `, [
+            productId,
+            req.session.userId,
+            quantity,
+            'receiving'
+        ]);
+
+        await conn.commit();
+
+        res.json({
+            message: 'Inventory received successfully'
+        });
+
+    } catch (error) {
+        if (conn) {
+            try {
+                await conn.rollback();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        console.error(error);
+
+        res.status(500).json({
+            error: 'Failed to receive inventory'
+        });
+
+    } finally {
+        if (conn) conn.release();
+        }
+};

@@ -37,4 +37,7 @@ router.get('/orders', warehouseController.getOrders);
 router.get('/orders/:id', warehouseController.getOrderById);
 router.patch('/orders/:id/ship', warehouseController.shipOrder);
 
+router.get('/inventory', warehouseController.getInventory);
+router.patch('/inventory/:id/receive',warehouseController.receiveInventory);
+
 module.exports = router;
