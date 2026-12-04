@@ -4,8 +4,9 @@
 }
 
 .cart-page h1 {
-    color: rgb(23, 40, 70);
-    font-size: 32px;
+color: #112233;
+    font-size: 36px;
+    margin-bottom: 25px;
 }
 
 .cart-item {

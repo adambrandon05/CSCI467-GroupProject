@@ -4,8 +4,9 @@
 }
 
 .checkout-page h1 {
-    margin-top: 0;
-    color: black;
+    color: #112233;
+    font-size: 36px;
+    margin-bottom: 25px;
 }
 
 .checkout-page h2 {
@@ -24,6 +25,9 @@
     display: grid;
     gap: 20px;
     max-width: 573px;
+    margin: 0 auto;
+    text-align: left;
+    
 }
 
 .checkout-row {
@@ -64,6 +68,8 @@
 
 .checkout-summary {
     max-width: 573px;
+    margin: 0 auto;
+    text-align: left;
 }
 
 .checkout-item {
@@ -85,7 +91,7 @@
     align-items: center;
     gap: 16px;
     max-width: 573px;
-    margin-top: 30px;
+    margin: 30px auto 0;
 }
 
 .checkout-page a {

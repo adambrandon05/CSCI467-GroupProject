@@ -4,8 +4,9 @@
 }
 
 .receiving-page h1 {
-    color: #123b60;
-    margin-bottom: 10px;
+    color: #112233;
+    font-size: 36px;
+    margin-bottom: 25px;
 }
 
 .receiving-form {
@@ -68,7 +69,7 @@
 }
 
 .receiving-table tr:nth-child(even) {
-    background: #eaf4ff;
+    background: #ffffff;
 }
 
 .receiving-error {
