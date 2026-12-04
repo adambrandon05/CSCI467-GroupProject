@@ -8,6 +8,7 @@ export default function Receiving() {
     const [quantity, setQuantity] = useState('');
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
+    const [exporting, setExporting] = useState(false);
 
     const API = 'http://localhost:5000/api/warehouse';
 
@@ -72,6 +73,50 @@ export default function Receiving() {
             setError(err.message);
         }
     }
+
+async function exportInventory() {
+
+    setExporting(true);
+    setError('');
+    setMessage('');
+
+    try {
+        const response = await fetch(`${API}/inventory/export`, {
+            credentials: 'include',
+            cache: 'no-store'
+        });
+
+        if (!response.ok) {
+            throw new Error('Unable to export inventory');
+        }
+
+        const file = await response.blob();
+        const url = URL.createObjectURL(file);
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'inventory.csv';
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => {
+
+            URL.revokeObjectURL(url);
+        }, 1000);
+
+        setMessage('Inventory download started.');
+
+    } catch (err) {
+
+        setError(err.message);
+
+    } finally {
+
+        setExporting(false);
+    }
+}
 
     function getStockStatus(quantity) {
         if (quantity === 0) {
@@ -138,6 +183,14 @@ export default function Receiving() {
                 </form>
 
                 <h2>Current Inventory</h2>
+
+                <button
+                 type="button"
+                onClick={exportInventory}
+                disabled={exporting}
+                    >
+             {exporting ? 'Exporting...' : 'Export CSV'}
+                </button>
 
                 <table className="receiving-table">
                     <thead>

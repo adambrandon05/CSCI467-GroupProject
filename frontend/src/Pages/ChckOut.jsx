@@ -13,9 +13,11 @@ export default function ChckOut() {
     const [orderPlaced, setOrderPlaced] = useState(false);
 
     useEffect(() => {
+
         let active = true;
 
         async function loadCart() {
+
             try {
                 const response = await fetch(
                     'http://localhost:5000/api/cart',
@@ -63,12 +65,14 @@ export default function ChckOut() {
     }, []);
 
     const total = items.reduce(
+
         (sum, item) =>
             sum + Number(item.price) * Number(item.quantity),
         0
     );
 
     function handlePlaceOrder(event) {
+
         event.preventDefault();
         setOrderPlaced(true);
     }
@@ -101,6 +105,7 @@ export default function ChckOut() {
                             </p>
                         ) : orderPlaced ? (
                             <div role="status">
+                                
                                 <h2>Demo order confirmed</h2>
                                 <p>Thank you for trying our checkout.</p>
                                 <p>
