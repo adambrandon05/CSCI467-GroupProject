@@ -232,3 +232,64 @@ exports.shipOrder = async (req, res) => {
         if (conn) conn.release();
         }
 };
+
+exports.exportInventory = async (req, res) => {
+    try {
+        const products = await db.query(`
+            SELECT
+                parts.number AS part_number,
+                parts.description,
+                COALESCE(inventory.available_quantity, 0)
+                    AS available_quantity,
+                parts.price AS unit_price
+            FROM parts
+            LEFT JOIN inventory
+                ON parts.number = inventory.product_id
+            ORDER BY parts.number
+        `);
+
+        function csvCell(value) {
+            let text = String(value ?? '');
+
+            if (/^\s*[=+\-@]/.test(text)) {
+                text = "'" + text;
+            }
+
+            return '"' + text.replace(/"/g, '""') + '"';
+        }
+
+        const lines = [
+            'Part Number,Description,Available Quantity,Unit Price'
+        ];
+
+        for (const product of products) {
+            const row = [
+                csvCell(product.part_number),
+                csvCell(product.description),
+                csvCell(product.available_quantity),
+                csvCell(Number(product.unit_price).toFixed(2))
+            ];
+
+            lines.push(row.join(','));
+        }
+
+        const csv = '\uFEFF' + lines.join('\r\n') + '\r\n';
+
+        res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+
+        res.setHeader(
+            'Content-Disposition',
+            'attachment; filename="inventory.csv"'
+        );
+        res.setHeader('Cache-Control', 'no-store');
+
+        res.send(csv);
+
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            error: 'Failed to export inventory'
+        });
+    }
+};
