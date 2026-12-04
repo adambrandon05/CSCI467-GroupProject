@@ -1,4 +1,3 @@
-
 const express = require('express');
 const cors = require('cors');
 const session = require('express-session');
@@ -8,6 +7,7 @@ const authRoutes = require('./routes/authRoutes');
 const cartRoutes = require('./routes/cartRoutes');
 const warehouseRoutes = require('./routes/warehouseRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const checkoutRoutes = require('./routes/checkoutRoutes');
 
 const app = express();
 
@@ -37,5 +37,7 @@ app.use('/api/products', productRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/warehouse', warehouseRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/checkout', checkoutRoutes);
+
 
 module.exports = app;
