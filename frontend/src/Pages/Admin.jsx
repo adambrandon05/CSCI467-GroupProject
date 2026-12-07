@@ -91,13 +91,15 @@ export default function Admin() {
         try {
             setDetailsLoading(true);
             setError('');
+            setSelectedOrder(orderId);
+            setOrderDetails(null);
 
             const data = await apiRequest(`${API}/orders/${orderId}`);
-            setSelectedOrder(orderId);
             setOrderDetails(data);
         } catch (err) {
             console.error(err);
             setError(err.message);
+            closeOrderDetails();
         } finally {
             setDetailsLoading(false);
         }
@@ -124,6 +126,10 @@ export default function Admin() {
 
         setFilters(emptyFilters);
         loadOrders(emptyFilters);
+    }
+    function closeOrderModal() {
+        setSelectedOrder(null);
+        setOrderDetails(null);
     }
 
     function closeOrderDetails() {
@@ -402,77 +408,109 @@ export default function Admin() {
                                 {orders.length === 0 && <p>No orders found.</p>}
                             </div>
                         )}
-
-                        {detailsLoading && <p>Loading order details...</p>}
-
-                        {orderDetails && orderDetails.order && (
-                            <div className="admin-order-details">
+                    </section>
+                )}
+                        
+                        {selectedOrder && (
+                        <div className="admin-modal-overlay"
+                            onClick={closeOrderDetails}
+                        >
+                            <div className="admin-order-modal"
+                                onClick={(event) => event.stopPropagation()}
+                            >
                                 <div className="admin-details-header">
-                                    <h3>Order #{orderDetails.order.id}</h3>
-                                    <button type="button" onClick={closeOrderDetails}>
+                                    <h3>Order #{selectedOrder}</h3>
+
+                                    <button type="button"
+                                        onClick={closeOrderDetails}
+                                    >
                                         Close
                                     </button>
                                 </div>
 
-                                <h4>Customer Information</h4>
-                                <p>
-                                    Name: {orderDetails.order.customer_name || 'Guest'}
-                                </p>
-                                <p>
-                                    Email: {orderDetails.order.customer_email ||
-                                        orderDetails.order.guest_email ||
-                                        'N/A'}
-                                </p>
-                                <p>
-                                    Shipping Address: {orderDetails.order.shipping_address || 'N/A'}
-                                </p>
+                                {detailsLoading ? (
+                                    <p>Loading order details...</p>
+                                ) : orderDetails && orderDetails.order ? (
+                                    <>
+                                        <h4>Customer Information</h4>
 
-                                <h4>Items</h4>
-                                <table className="admin-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Product</th>
-                                            <th>Weight</th>
-                                            <th>Quantity</th>
-                                            <th>Unit Price</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {(orderDetails.items || []).map((item, index) => (
-                                            <tr key={item.id || index}>
-                                                <td>{item.name}</td>
-                                                <td>{item.weight}</td>
-                                                <td>{item.quantity}</td>
-                                                <td>${Number(item.unit_price).toFixed(2)}</td>
-                                            </tr>
+                                        <p>
+                                            Name: {orderDetails.order.customer_name || 'Guest'}
+                                        </p>
+                                         <p>
+                                            Email: {
+                                                orderDetails.order.customer_email ||
+                                                orderDetails.order.guest_email ||
+                                                'N/A'
+                                            }
+                                        </p>
+                                        <p>
+                                            Shipping Address: {
+                                                orderDetails.order.shipping_address || 'N/A'
+                                            }
+                                        </p>
+
+                                        <h4>Items</h4>
+
+                                        <table className="admin-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Product</th>
+                                                    <th>Weight</th>
+                                                    <th>Quantity</th>
+                                                    <th>Unit Price</th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody>
+                                                {(orderDetails.items || []).map((item, index) => (
+                                                    <tr key={item.id || index}>
+                                                        <td>{item.name}</td>
+                                                        <td>{item.weight}</td>
+                                                        <td>{item.quantity}</td>
+                                                        <td>
+                                                            ${Number(item.unit_price).toFixed(2)}
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+
+                                        <h4>Payment Information</h4>
+
+                                        {(orderDetails.payments || []).map(payment => (
+                                            <div key={payment.id}>
+                                                <p>
+                                                    Amount: ${Number(payment.amount).toFixed(2)}
+                                                </p>
+                                                <p>Status: {payment.payment_status}</p>
+                                                <p>
+                                                    Authorization: {payment.payment_reference || 'N/A'}
+                                                </p>
+                                            </div>
                                         ))}
-                                    </tbody>
-                                </table>
 
-                                <h4>Payment Information</h4>
+                                        <h4>Shipping Information</h4>
 
-                                {orderDetails.payments.map(payment => (
-                                    <div key={payment.id}>
-                                        <p>Amount: ${Number(payment.amount).toFixed(2)}</p>
-                                        <p>Status: {payment.payment_status}</p>
-                                        <p>Authorization: {payment.payment_reference || 'N/A'}</p>
-                                    </div>
-                                ))}
-
-                                <h4>Shipping Information</h4>
-
-                                {orderDetails.shipments.map(shipment => (
-                                    <div key={shipment.id}>
-                                        <p>Shipping Cost: ${Number(shipment.shipping_cost).toFixed(2)}</p>
-                                        <p>Status: {shipment.shipping_status}</p>
-                                    </div>
-                                ))}
+                                        {(orderDetails.shipments || []).map(shipment => (
+                                            <div key={shipment.id}>
+                                                <p>
+                                                    Shipping Cost: ${
+                                                        Number(shipment.shipping_cost).toFixed(2)
+                                                    }
+                                                </p>
+                                                <p>Status: {shipment.shipping_status}</p>
+                                            </div>
+                                        ))}
+                                    </>
+                                ) : (
+                                    <p>Order details could not be loaded.</p>
+                                )}
                             </div>
-                        )}
-                    </section>
-                )}
+                        </div>
+                    )}
 
-                {activeTab === 'shipping' && (
+                    {activeTab === 'shipping' && (
                     <section className="admin-section">
                         <div className="shipping-header">
                             <h3>Shipping Rates</h3>
