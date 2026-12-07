@@ -173,6 +173,25 @@
     margin: 15px 0;
 }
 
+.product-image-container {
+    position: relative;
+    display: inline-block;
+}
+
+.out-of-stock-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background-color: #b91c1c;
+    color: white;
+    padding: 5px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    z-index: 1;
+}
+
 @media (max-width: 600px) {
     .product-filters {
         margin: 20px 10px;

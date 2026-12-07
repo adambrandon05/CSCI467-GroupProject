@@ -1,9 +1,29 @@
+/**
+ * CSCI 467 - SWE
+ * Project: Elgin+1 Engines
+ * File: products.jsx
+ * 
+ * purpose: displays prod catalog for autoparts store.
+ * used to retrieve prod info from backend and allows for interacting
+ * (search, filter, sort, etc)
+ * 
+ * Displays out of stock indicator on relating prods.
+ */
+
+
 import { useEffect, useState } from 'react';
 import './Products.css';
 import Navbar from '../Navbar/Navbar';
 import PromoBanner from '../PromoStuff/PromoBanner';
 import { Link } from 'react-router-dom';
 
+
+/**
+ * Loads product catalog pg w prod cards, search, filters, and price
+ * sorting. 
+ * 
+ * @returns product catalog.
+ */
 export default function Products() {
     const [products, setProducts] = useState([]);
     const [error, setError] = useState('');
@@ -15,6 +35,7 @@ export default function Products() {
         sortOrder: 'default'
     });
 
+    // loads prods info from backend API, displays error msg if fail.
     useEffect(() => {
         async function loadProducts() {
             try {
@@ -22,11 +43,13 @@ export default function Products() {
                     'http://localhost:5000/api/products'
                 );
 
+                // checks if request was successful.
                 if (!response.ok) {
                     setError('Failed to load products');
                     return;
                 }
 
+                // convertts reponse to JSON and stores prods.
                 const data = await response.json();
                 setProducts(data);
             } catch {
@@ -37,6 +60,9 @@ export default function Products() {
         loadProducts();
     }, []);
 
+    /**
+     * updates filter based on input, and preserves the filter seelctions.
+     */
     // Used to display matching products from search
     function updateFilter(event) {
         const { name, value, type, checked } = event.target;
@@ -47,7 +73,7 @@ export default function Products() {
         }));
     }
 
-    // Clear all filters
+    // resets all search and filter selecitons to og default vals.
     function clearFilters() {
         setFilters({
             search: '',
@@ -61,23 +87,29 @@ export default function Products() {
     // Search, filter, and sort products
     const filteredProducts = products
         .filter(product => {
+            // compare search input w prod description.
+            // case-insenstive for easier searching.
             const matchesSearch =
                 (product.description || '')
                     .toLowerCase()
                     .includes(filters.search.toLowerCase());
 
+            // hides unavailable stock when selected.
             const matchesStock =
                 !filters.hideOutOfStock ||
                 Number(product.available_quantity) > 0;
 
+                // checks if prod meets min price.
             const matchesMinPrice =
                 filters.minPrice === '' ||
                 Number(product.price) >= Number(filters.minPrice);
 
+                // checks if prod meets max price.
             const matchesMaxPrice =
                 filters.maxPrice === '' ||
                 Number(product.price) <= Number(filters.maxPrice);
 
+                // only shows prods that satsify all filters.
             return (
                 matchesSearch &&
                 matchesStock &&
@@ -85,11 +117,14 @@ export default function Products() {
                 matchesMaxPrice
             );
         })
+
         .sort((a, b) => {
+            // sorts prods from lowest to highest.
             if (filters.sortOrder === 'ascending') {
                 return Number(a.price) - Number(b.price);
             }
 
+            // sorts prods from highest to lowest.
             if (filters.sortOrder === 'descending') {
                 return Number(b.price) - Number(a.price);
             }
@@ -203,12 +238,20 @@ export default function Products() {
                                 to={`/products/${product.number}`}
                                 style={{ color: 'black', textDecoration: 'none' }}
                             >
+                                <div className="product-image-container">
                                 <img
                                     src={product.pictureURL}
                                     alt={product.description}
                                     width="150"
                                 />
 
+                                {/* displays out of stock label over img wehn not available */}
+                                {product.stockStatus === 'Out of Stock' && (
+                                    <span className="out-of-stock-badge">
+                                        Out of Stock
+                                    </span>
+                                )}
+                        </div>
                                 <h2>{product.description}</h2>
                                 <p>Price: ${Number(product.price).toFixed(2)}</p>
                             </Link>

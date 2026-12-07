@@ -1,6 +1,13 @@
+/**
+ * CSCI 467 - SWE
+ * file: promo banner
+ * 
+ * purpose: just a decorative promotional sale banner.
+ */
 import { Link } from 'react-router-dom';
 import './PromoBanner.css';
 
+// renders the banner
 export default function PromoBan() {
     return (
         <section className="promo-banner">
