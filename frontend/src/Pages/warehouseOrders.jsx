@@ -266,122 +266,127 @@ export default function WarehouseOrders() {
 
                 {/* Selected Order */}
                 {selectedOrder && (
-                    <div className="warehouse-card">
+                    <div className="warehouse-modal-overlay"
+                       onClick={() => setSelectedOrder(null)}
+                    >
+                        <div className="warehouse-card warehouse-modal"
+                            onClick={(event) => event.stopPropagation()}
+                        >
+                            <div ref={printRef}>
+                                <div className="warehouse-header">
+                                    <h2>Order #{order.id}</h2>
 
-                        <div ref={printRef}>
-                            <div className="warehouse-header">
-                                <h2>Order #{order.id}</h2>
+                                    <button
+                                        className="warehouse-close"
+                                        onClick={() => setSelectedOrder(null)}
+                                    >
+                                        Close
+                                    </button>
+                                </div>
 
-                                <button
-                                    className="warehouse-close"
-                                    onClick={() => setSelectedOrder(null)}
-                                >
-                                    Close
+                                <h3>Order Information</h3>
+                                <p>
+                                    <strong>Customer:</strong>{' '}
+                                    {order.customer_name}
+                                </p>
+
+                                <p>
+                                    <strong>Email:</strong>{' '}
+                                    {order.customer_email}
+                                </p>
+                                <p>
+                                    <strong>Date:</strong>{' '}
+                                    {new Date(order.order_date).toLocaleDateString()}
+                                </p>
+
+                                <p>
+                                    <strong>Shipping Address:</strong>{' '}
+                                    {order.shipping_address}
+                                </p>
+
+                                <h3>Order Items</h3>
+
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th>Quantity</th>
+                                            <th className="invoice-only">Price</th>
+                                            <th className="invoice-only">Total</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        {items.map((item, index) => (
+                                            <tr key={index}>
+                                                <td>{item.name}</td>
+                                                <td>{item.quantity}</td>
+                                                <td className="invoice-only">
+                                                    ${Number(item.unit_price).toFixed(2)}
+                                                </td>
+                                                <td className="invoice-only">
+                                                    ${(item.quantity * item.unit_price).toFixed(2)}
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+
+                                {/* Invoice Totals */}
+                                <div className="warehouse-totals invoice-only">
+                                    <p>
+                                        <span>Subtotal</span>
+                                        <span>${subtotal.toFixed(2)}</span>
+                                    </p>
+
+                                    <p>
+                                        <span>Shipping & Handling</span>
+                                        <span>${shipping.toFixed(2)}</span>
+                                    </p>
+
+                                    <p>
+                                        <span>Tax / Adjustment</span>
+                                        <span>${tax.toFixed(2)}</span>
+                                    </p>
+
+                                    <hr />
+
+                                    <p>
+                                        <strong>Final Total</strong>
+                                        <strong>${total.toFixed(2)}</strong>
+                                    </p>
+                                </div>
+
+                                {/* Payment Information */}
+                                <div className="invoice-only">
+                                    <h3>Payment Information</h3>
+
+                                    {payment ? (
+                                        <>
+                                            <p>Amount: ${Number(payment.amount).toFixed(2)}</p>
+                                            <p>Status: {payment.payment_status}</p>
+                                            <p>Authorization: {payment.payment_reference || 'N/A'}</p>
+                                        </>
+                                    ) : (
+                                        <p>No payment information available.</p>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Action Buttons */}
+                            <div className="warehouse-actions">
+                                <button onClick={() => printDocument('packing')}>
+                                    Print Packing List
+                                </button>
+
+                                <button onClick={() => printDocument('invoice')}>
+                                    Print Invoice
+                                </button>
+
+                                <button onClick={shipOrder}>
+                                    Mark as Shipped
                                 </button>
                             </div>
-
-                            <h3>Order Information</h3>
-                            <p>
-                                <strong>Customer:</strong>{' '}
-                                {order.customer_name}
-                            </p>
-
-                            <p>
-                                <strong>Email:</strong>{' '}
-                                {order.customer_email}
-                            </p>
-                            <p>
-                                <strong>Date:</strong>{' '}
-                                {new Date(order.order_date).toLocaleDateString()}
-                            </p>
-
-                            <p>
-                                <strong>Shipping Address:</strong>{' '}
-                                {order.shipping_address}
-                            </p>
-
-                            <h3>Order Items</h3>
-
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Product</th>
-                                        <th>Quantity</th>
-                                        <th className="invoice-only">Price</th>
-                                        <th className="invoice-only">Total</th>
-                                    </tr>
-                                </thead>
-
-                                <tbody>
-                                    {items.map((item, index) => (
-                                        <tr key={index}>
-                                            <td>{item.name}</td>
-                                            <td>{item.quantity}</td>
-                                            <td className="invoice-only">
-                                                ${Number(item.unit_price).toFixed(2)}
-                                            </td>
-                                            <td className="invoice-only">
-                                                ${(item.quantity * item.unit_price).toFixed(2)}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-
-                            {/* Invoice Totals */}
-                            <div className="warehouse-totals invoice-only">
-                                <p>
-                                    <span>Subtotal</span>
-                                    <span>${subtotal.toFixed(2)}</span>
-                                </p>
-
-                                <p>
-                                    <span>Shipping & Handling</span>
-                                    <span>${shipping.toFixed(2)}</span>
-                                </p>
-
-                                <p>
-                                    <span>Tax / Adjustment</span>
-                                    <span>${tax.toFixed(2)}</span>
-                                </p>
-
-                                <hr />
-
-                                <p>
-                                    <strong>Final Total</strong>
-                                    <strong>${total.toFixed(2)}</strong>
-                                </p>
-                            </div>
-
-                            {/* Payment Information */}
-                            <div className="invoice-only">
-                                <h3>Payment Information</h3>
-
-                                {payment ? (
-                                    <>
-                                        <p>Amount: ${Number(payment.amount).toFixed(2)}</p>
-                                        <p>Status: {payment.payment_status}</p>
-                                        <p>Authorization: {payment.payment_reference || 'N/A'}</p>
-                                    </>
-                                ) : (
-                                    <p>No payment information available.</p>
-                                )}
-                            </div>
-                        </div>
-
-                        {/* Action Buttons */}
-                        <div className="warehouse-actions">
-                            <button onClick={() => printDocument('packing')}>
-                                Print Packing List
-                            </button>
-
-                            <button onClick={() => printDocument('invoice')}>
-                                Print Invoice
-                            </button>
-
-                            <button onClick={shipOrder}>
-                                Mark as Shipped
-                            </button>
                         </div>
                     </div>
                 )}
@@ -462,7 +467,7 @@ export default function WarehouseOrders() {
 
                 .warehouse-totals {
                     max-width: 320px;
-                    margin: 25px 0 25px auto;
+                    margin: 25px auto;
                 }
 
                 .warehouse-totals p {
@@ -473,6 +478,7 @@ export default function WarehouseOrders() {
 
                 .warehouse-actions {
                     display: flex;
+                    justify-content: center;
                     gap: 10px;
                     margin-top: 25px;
                     flex-wrap: wrap;
@@ -488,6 +494,30 @@ export default function WarehouseOrders() {
                     color: #166534;
                     background: #dcfce7;
                     padding: 12px;
+                }
+
+                .warehouse-modal-overlay {
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(0, 0, 0, 0.6);
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    padding: 20px;
+                    box-sizing: border-box;
+                    z-index: 1000;
+                }
+
+                .warehouse-modal {
+                    width: 100%;
+                    max-width: 600px;
+                    max-height: 90vh;
+                    overflow: auto;
+                    margin: 0;
+                    box-sizing: border-box;
                 }
             `}</style>
         </>
