@@ -163,3 +163,72 @@ color: #112233;
 .admin-section h3 {
     margin-bottom: 20px;
 }
+
+
+/* Order details modal background */
+.admin-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* Order details modal */
+.admin-order-modal {
+    background-color: white;
+    width: 90%;
+    max-width: 850px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.3);
+    color: black;
+    text-align: left;
+}
+
+/* Modal heading */
+.admin-order-modal .admin-details-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+
+.admin-order-modal .admin-details-header h3 {
+    margin: 0;
+    color: #112233;
+}
+
+.admin-order-modal .admin-details-header button {
+    background-color: #112233;
+    color: white;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.admin-order-modal .admin-details-header button:hover {
+    background-color: #245477;
+}
+
+.admin-order-modal h4 {
+    margin-top: 22px;
+    margin-bottom: 10px;
+    color: #112233;
+}
+
+.admin-order-modal p {
+    margin: 8px 0;
+}
