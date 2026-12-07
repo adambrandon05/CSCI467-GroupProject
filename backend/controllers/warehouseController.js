@@ -1,4 +1,5 @@
 const db = require('../config/database');
+const { getAllParts, getPartByNumber } = require('../config/legacyApi');
 const { sendShippingEmail } = require('../services/emailService');
 
 // Get orders waiting to ship
@@ -33,14 +34,19 @@ exports.getOrderById = async (req, res) => {
             });
         }
 
-        const items = await db.query(`
-            SELECT parts.description AS name,
-                   order_items.quantity,
-                   order_items.unit_price
-            FROM order_items
-            JOIN parts ON parts.number = order_items.product_id
-            WHERE order_items.order_id = ?
-        `, [req.params.id]);
+        // {Changed to accommodate legacy Database}
+       const items = await db.query(
+            `SELECT product_id, quantity, unit_price
+            FROM order_items WHERE order_id = ?`,
+            [req.params.id]
+        );
+
+        const parts = await getAllParts();
+
+        for (const item of items) {
+            const part = parts.find(p => p.number == item.product_id);
+            item.name = part?.description ?? `Part ${item.product_id}`;
+        }
 
         const payments = await db.query(
             'SELECT * FROM payments WHERE order_id = ?',
@@ -138,16 +144,17 @@ exports.shipOrder = async (req, res) => {
 };
     exports.getInventory = async (req, res) => {
         try {
-            const products = await db.query(`
-                SELECT parts.number AS product_id,
-                parts.description AS name,
-                COALESCE(inventory.available_quantity, 0)
-                AS available_quantity
-                FROM parts
-                LEFT JOIN inventory
-                ON parts.number = inventory.product_id
-                ORDER BY parts.description
-                `);
+            // {Changed to accommodate legacy Database}
+            const parts = await getAllParts();
+            const inventory = await db.query('SELECT * FROM inventory');
+
+            const products = parts.map(part => ({
+                product_id: part.number,
+                name: part.description,
+                available_quantity: inventory.find(i => i.product_id == part.number)?.available_quantity ?? 0
+            }));
+
+            products.sort((a, b) => a.name.localeCompare(b.name));
 
                 res.json(products);
 
@@ -175,12 +182,9 @@ exports.shipOrder = async (req, res) => {
             conn = await db.getConnection();
             await conn.beginTransaction();
 
-            const products = await conn.query(
-                'SELECT number FROM parts WHERE number = ?',
-                [productId]
-            );
+            const product = await getPartByNumber(productId);
 
-            if (products.length == 0) {
+            if (!product) {
                 await conn.rollback();
 
                 return res.status(404).json({
@@ -235,18 +239,16 @@ exports.shipOrder = async (req, res) => {
 
 exports.exportInventory = async (req, res) => {
     try {
-        const products = await db.query(`
-            SELECT
-                parts.number AS part_number,
-                parts.description,
-                COALESCE(inventory.available_quantity, 0)
-                    AS available_quantity,
-                parts.price AS unit_price
-            FROM parts
-            LEFT JOIN inventory
-                ON parts.number = inventory.product_id
-            ORDER BY parts.number
-        `);
+        // {Changed to accommodate legacy Database}
+        const parts = await getAllParts();
+        const inventory = await db.query('SELECT * FROM inventory');
+
+        const products = parts.map(part => ({
+            part_number: part.number,
+            description: part.description,
+            available_quantity: inventory.find(i => i.product_id == part.number)?.available_quantity ?? 0,
+            unit_price: part.price
+        }));
 
         function csvCell(value) {
             let text = String(value ?? '');

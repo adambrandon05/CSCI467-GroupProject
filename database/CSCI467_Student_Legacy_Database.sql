@@ -4,6 +4,9 @@
 -- Contains only the original customers and parts tables and seed records.
 -- Import once; existing tables cause an error rather than being dropped.
 -- Students implement their own project tables and processing simulations.
+
+-- no longer used inside the auto_parts database, 
+-- still used as reference to the api call legacyDatabase.js
 SET NAMES utf8mb4;
 SET @CSCI467_OLD_SQL_MODE = @@SESSION.sql_mode;
 SET SESSION sql_mode = 'NO_AUTO_VALUE_ON_ZERO';

@@ -16,9 +16,9 @@ CREATE TABLE users (
 CREATE TABLE inventory (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     product_id INT NOT NULL UNIQUE,
-    available_quantity INT NOT NULL DEFAULT 0,
+    available_quantity INT NOT NULL DEFAULT 0
 
-    FOREIGN KEY (product_id) REFERENCES parts(number)
+   -- FOREIGN KEY (product_id) REFERENCES parts(number)
 );
 
 -- CARTS
@@ -41,9 +41,9 @@ CREATE TABLE cart_items (
 
     UNIQUE (cart_id, product_id),
 
-    FOREIGN KEY (cart_id) REFERENCES carts(id) ON DELETE CASCADE,
+    FOREIGN KEY (cart_id) REFERENCES carts(id) ON DELETE CASCADE
 
-    FOREIGN KEY (product_id) REFERENCES parts(number)
+   -- FOREIGN KEY (product_id) REFERENCES parts(number)
 );
 
 -- SHIPPING RATES
@@ -78,9 +78,9 @@ CREATE TABLE order_items (
     quantity INT NOT NULL,
     unit_price DECIMAL(8,2) NOT NULL,
 
-    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
 
-    FOREIGN KEY (product_id) REFERENCES parts(number)
+    -- FOREIGN KEY (product_id) REFERENCES parts(number)
 );
 
 -- SHIPMENTS
@@ -111,7 +111,7 @@ CREATE TABLE payments (
 );
 
 -- REVIEWS
-
+-- Unused in current project build 
 CREATE TABLE reviews (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNSIGNED NOT NULL,
@@ -119,9 +119,9 @@ CREATE TABLE reviews (
     rating INT NOT NULL,
     comment TEXT NOT NULL,
 
-    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (user_id) REFERENCES users(id)
 
-    FOREIGN KEY (product_id) REFERENCES parts(number)
+    --FOREIGN KEY (product_id) REFERENCES parts(number)
 );
 
 -- INVENTORY TRANSACTIONS
@@ -134,7 +134,7 @@ CREATE TABLE inventory_transactions (
     transaction_type VARCHAR(100) NOT NULL,
     transaction_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    FOREIGN KEY (product_id) REFERENCES parts(number),
+    --FOREIGN KEY (product_id) REFERENCES parts(number),
 
     FOREIGN KEY (user_id) REFERENCES users(id)
 );

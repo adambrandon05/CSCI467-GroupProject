@@ -1,4 +1,5 @@
 const db = require('../config/database');
+const { getAllParts, getPartByNumber } = require('../config/legacyApi');
 
 const isPositiveInt = (value) =>
     Number.isInteger(value) && value > 0;
@@ -40,20 +41,22 @@ exports.getCart = async (req, res) => {
         const userId = req.session.userId;
         const cartId = await getOrCreateCartId(userId);
 
+        // {Changed to accommodate legacy Database}
         const items = await db.query(
-            `SELECT
-                i.id,
-                i.product_id AS productId,
-                p.description AS name,
-                p.price,
-                p.weight,
-                p.pictureURL,
-                i.quantity
-             FROM cart_items i
-             JOIN parts p ON p.number = i.product_id
-             WHERE i.cart_id = ?`,
+            `SELECT id, product_id AS productId, quantity
+            FROM cart_items WHERE cart_id = ?`,
             [cartId]
         );
+
+        const parts = await getAllParts();
+
+        for (const item of items) {
+            const part = parts.find(p => p.number == item.productId);
+            item.name = part.description;
+            item.price = part.price;
+            item.weight = part.weight;
+            item.pictureURL = part.pictureURL;
+        }
 
         res.json({ cartId, items });
 
@@ -80,7 +83,7 @@ exports.addItem = async (req, res) => {
 
         const stock = await getStock(productId);
 
-        if (stock === null) {
+        if (stock === null || !await getPartByNumber(productId)) {
             return res.status(404).json({
                 error: 'Product not found'
             });

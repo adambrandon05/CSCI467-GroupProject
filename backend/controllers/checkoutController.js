@@ -1,4 +1,5 @@
 const db = require('../config/database');
+const { getAllParts, getPartByNumber } = require('../config/legacyApi');
 const { authorizePayment } = require('../services/paymentService');
 const { sendPaymentConfirmationEmail } = require('../services/emailService');
 
@@ -58,23 +59,27 @@ exports.placeOrder = async (req, res) => {
 
         const cartId = carts[0].id;
 
-        // Get cart items, prices, weights, and inventory
+        // Get cart items, prices, weights, and inventory {Changed to accommodate legacy Database}
         const items = await conn.query(
             `SELECT cart_items.product_id,
                     cart_items.quantity,
-                    parts.description AS name,
-                    parts.price,
-                    parts.weight,
                     inventory.available_quantity
-             FROM cart_items
-             JOIN parts
-                 ON parts.number = cart_items.product_id
-             LEFT JOIN inventory
-                 ON inventory.product_id = cart_items.product_id
-             WHERE cart_items.cart_id = ?
-             FOR UPDATE`,
+            FROM cart_items
+            LEFT JOIN inventory
+                ON inventory.product_id = cart_items.product_id
+            WHERE cart_items.cart_id = ?
+            FOR UPDATE`,
             [cartId]
         );
+
+        const parts = await getAllParts();
+
+        for (const item of items) {
+            const part = parts.find(p => p.number == item.product_id);
+            item.name = part.description;
+            item.price = part.price;
+            item.weight = part.weight;
+        }
 
         if (items.length === 0) {
             await conn.rollback();
@@ -254,15 +259,22 @@ exports.placeOrder = async (req, res) => {
 // Get checkout summary
 exports.getSummary = async (req, res) => {
     try {
+        // {Changed to accommodate legacy Database}
         const items = await db.query(`
-            SELECT parts.price, parts.weight,
-                   cart_items.quantity
+            SELECT cart_items.product_id, cart_items.quantity
             FROM cart_items
             JOIN carts ON carts.id = cart_items.cart_id
-            JOIN parts ON parts.number = cart_items.product_id
             WHERE carts.user_id = ?
             AND carts.status = 'active'
         `, [req.session.userId]);
+
+        const parts = await getAllParts();
+
+        for (const item of items) {
+            const part = parts.find(p => p.number == item.product_id);
+            item.price = part.price;
+            item.weight = part.weight;
+        }
 
         let subtotal = 0;
         let weight = 0;
