@@ -1,5 +1,6 @@
 
 const db = require('../config/database');
+const { getAllParts, getPartByNumber } = require('../config/legacyApi');
 
 // Check admin session
 exports.me = async (req, res) => {
@@ -89,17 +90,21 @@ exports.getOrderById = async (req, res) => {
             });
         }
 
+        // {Changed to accommodate legacy Database}
         const items = await db.query(
-        `SELECT parts.description AS name,
-                parts.weight,
-                order_items.quantity,
-                order_items.unit_price
-        FROM order_items
-        JOIN parts
-            ON parts.number = order_items.product_id
-        WHERE order_items.order_id = ?`,
-        [req.params.id]
-);
+            `SELECT product_id, quantity, unit_price
+            FROM order_items WHERE order_id = ?`,
+            [req.params.id]
+        );
+
+        const parts = await getAllParts();
+
+        for (const item of items) {
+            const part = parts.find(p => p.number == item.product_id);
+            item.name = part?.description ?? `Part ${item.product_id}`;
+            item.weight = part?.weight ?? null;
+        }
+
 
         const payments = await db.query(
             'SELECT * FROM payments WHERE order_id = ?',
